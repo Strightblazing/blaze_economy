@@ -128,12 +128,15 @@ function Econ.diffPrices(old, new)
         if not o then
             d.added = d.added + 1
             d.changes[#d.changes + 1] = { id = id, label = n.label, old = nil, new = n.price }
+        elseif o.price == nil then
+            d.added = d.added + 1
+            d.changes[#d.changes + 1] = { id = id, label = n.label, old = nil, new = n.price }
         elseif n.price > o.price then
             d.up = d.up + 1
-            d.changes[#d.changes + 1] = { id = id, label = n.label, old = o.price, new = n.price }
+            d.changes[#d.changes + 1] = { id = id, label = n.label, old = o.price, new = n.price, from = o.from }
         elseif n.price < o.price then
             d.down = d.down + 1
-            d.changes[#d.changes + 1] = { id = id, label = n.label, old = o.price, new = n.price }
+            d.changes[#d.changes + 1] = { id = id, label = n.label, old = o.price, new = n.price, from = o.from }
         else
             d.same = d.same + 1
         end

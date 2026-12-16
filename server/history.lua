@@ -85,7 +85,13 @@ function Econ.preview()
     if not Econ.Draft then return { empty = true, text = 'Nothing staged.' } end
     local new = Econ.Draft.state
     local anchor, prices = Econ.compute(new)
-    local d = Econ.diffPrices(Econ.Prices, prices)
+    -- compare with what players pay now: before the first apply that is each script's and shop's own price;
+    -- after it, the live economy price (and for prices the economy has never set, the script or shop price)
+    local before = {}
+    if Econ.isApplied() then for id, p in pairs(Econ.Prices) do before[id] = p end end
+    for id, c in pairs(Econ.currentPrices(prices)) do if not before[id] then before[id] = c end end
+    local d = Econ.diffPrices(before, prices)
+    d.firstApply = not Econ.isApplied()
     d.taxes = taxLines(Econ.State, new)
     d.other = {}
     if new.mode ~= Econ.State.mode then d.other[#d.other + 1] = ('mode %s -> %s'):format(Econ.State.mode, new.mode) end
@@ -102,11 +108,12 @@ function Econ.preview()
     local parts = {}
     if d.up > 0 then parts[#parts + 1] = ('%d prices go up'):format(d.up) end
     if d.down > 0 then parts[#parts + 1] = ('%d go down'):format(d.down) end
-    if d.added > 0 then parts[#parts + 1] = ('%d new'):format(d.added) end
+    if d.added > 0 then parts[#parts + 1] = ('%d new (nothing prices them today)'):format(d.added) end
     if d.removed > 0 then parts[#parts + 1] = ('%d removed'):format(d.removed) end
     for _, t in ipairs(d.taxes) do parts[#parts + 1] = t end
     for _, t in ipairs(d.other) do parts[#parts + 1] = t end
     d.text = #parts > 0 and table.concat(parts, ', ') or 'No price changes.'
+    if d.firstApply then d.text = 'First apply, compared with what players pay now: ' .. d.text end
     d.staged = Econ.Draft.changes
     d.anchor = anchor
     -- keep the list short for the menu

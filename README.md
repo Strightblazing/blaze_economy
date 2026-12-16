@@ -33,7 +33,7 @@ The database tables (`blaze_economy_money`, `blaze_economy_tax`, `blaze_economy_
 Nothing changes until an owner applies it. On a fresh install, other scripts (Blaze Fuel, Mechanic, Medical and anything using `GetPrice`) keep their own prices until the first Apply. The banner says *Not live yet* until then. Taxes are the exception: they run from `config.lua` as soon as the resource starts (`Config.Taxes.enabled = false` to hold them).
 
 1. **Stage:** change the mode, anchor, a price, a tax rate or a budget in `/economy`. A bar at the bottom shows what's staged.
-2. **Preview:** shows every price that goes up or down, the tax changes and the other changes, e.g. *"47 prices go up, 3 go down, income tax 7% -> 9%"*.
+2. **Preview:** compares with what players pay now (ox_inventory shop prices, and the prices Blaze Fuel, Mechanic and Medical report; after the first apply, the live economy prices) and shows every price that goes up or down, by how much, the tax changes and the other changes, e.g. *"47 prices go up, 3 go down, income tax 7% -> 9%"*.
 3. **Apply** (owner only, with a reason): the old set is saved to `data/history/vN.json`, the new one goes live, every script is told (`blaze_economy:pricesChanged` and `GlobalState.blazeEconomy`), and it's logged to the audit table and Discord.
 4. **Undo** goes back one version, and **History** can restore any earlier version. Both go through the same backup and log.
 
@@ -168,6 +168,7 @@ The weekly report (money in and out, net change, biggest sources, richest player
 
 ```lua
 exports.blaze_economy:GetPrice('veh_compact', 50000)             -- price id (or item name), fallback
+exports.blaze_economy:ReportPrices({ fuel_liter = 0.92 }, 'My script')  -- your own prices, so the preview shows now -> after apply
 exports.blaze_economy:GetPrices('medical')                        -- { id = price } for a category
 exports.blaze_economy:GetTaxRate('sales')                         -- percent
 exports.blaze_economy:GetAnchor()                                 -- { pay, interval, perMinute, ... }

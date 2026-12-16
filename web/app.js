@@ -17,6 +17,11 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (v) => (v == null || isNaN(v) ? '—' : (v < 0 ? '-$' : '$') + Math.round(Math.abs(v)).toLocaleString('en-US'));
+  // prices under $10 to the cent (fuel per liter), the rest whole dollars
+  const cents = (v) => (v != null && Math.abs(v) < 10 && v % 1 !== 0 ? "$" + (+v).toFixed(2) : money(v));
+  const pct = (c) => (c.old ? ((c.new ?? 0) - c.old) / c.old * 100 : 0);
+  // short form for big totals: $1.2M, $3.4B
+  const short = (v) => { if (v == null || isNaN(v)) return "—"; const a = Math.abs(v); const f = (n, s) => (v < 0 ? "-$" : "$") + (+(a / n).toFixed(1)).toLocaleString("en-US") + s; return a >= 1e12 ? f(1e12, "T") : a >= 1e9 ? f(1e9, "B") : a >= 1e6 ? f(1e6, "M") : money(v); };
   const num = (v, d = 2) => (v == null || isNaN(v) ? '—' : (+v).toFixed(d).replace(/\.?0+$/, ''));
   const obj = (v) => (v && !Array.isArray(v) ? v : (Array.isArray(v) && v.length ? Object.assign({}, v) : {}));
   const arr = (v) => (Array.isArray(v) ? v : v && typeof v === 'object' ? Object.values(v) : []);
@@ -99,7 +104,7 @@
       <div class="card stat"><div class="k">Money in</div><div class="v green">${money(f.moneyIn)}</div><div class="s">last hour</div></div>
       <div class="card stat"><div class="k">Money out</div><div class="v">${money(f.moneyOut)}</div><div class="s">last hour</div></div>
       <div class="card stat"><div class="k">Net growth</div><div class="v ${f.net > 0 ? 'amber' : ''}">${f.net > 0 ? '+' : ''}${money(f.net)}</div><div class="s">${f.growthPctDay != null ? num(f.growthPctDay, 2) + '% of all money / day' : 'waiting for data'}</div></div>
-      <div class="card stat"><div class="k">Inflation risk</div><div class="v ${infl}">${esc(f.inflation || 'Unknown')}</div><div class="s">${money(f.supply)} in player hands</div></div>
+      <div class="card stat"><div class="k">Inflation risk</div><div class="v ${infl}">${esc(f.inflation || 'Unknown')}</div><div class="s">${short(f.supply)} in player hands${f.supplySkipped ? ` · ${f.supplySkipped} left out` : ""}</div></div>
     </div>
     <div class="grid g4">
       <div class="card stat"><div class="k">Anchor</div><div class="v">${money(d.anchor.pay)}</div><div class="s">every ${d.anchor.interval} min · ${esc(d.anchor.label)}</div></div>
@@ -107,7 +112,7 @@
       <div class="card stat"><div class="k">Starter car</div><div class="v red">${d.starterHours != null ? num(d.starterHours, 1) + ' hrs' : '—'}</div><div class="s">${money(d.starterCar)} compact</div></div>
       <div class="card stat"><div class="k">Crime vs legal pay</div><div class="v amber">${f.crimeRatio != null ? num(f.crimeRatio, 1) + '×' : '—'}</div><div class="s">target ${num(d.mults.crime, 1)}×</div></div>
     </div>
-    <div class="grid g2">
+    <div class="grid g2 fill">
       <div class="card"><h3>Where money comes from</h3>
         ${src.length ? src.slice(0, 7).map((s) => `<div><div class="row between small"><span>${esc(s.label)}</span><b>${num(s.pct, 0)}% · ${money(s.amount)}</b></div><div class="bar"><i class="${s.cat === 'drugs' || s.cat === 'robbery' ? 'crime' : ''}" style="width:${Math.min(100, s.pct)}%"></i></div></div>`).join('') : '<div class="muted small">No money has moved in the last hour.</div>'}
       </div>
@@ -130,9 +135,9 @@
       <label class="field"><span class="lbl">Job</span><select id="aJob">${jobOpts}</select></label>
       <label class="field"><span class="lbl">Grade</span><select id="aGrade">${gradeOpts}</select></label>
       <label class="field"><span class="lbl">Every (min)</span><input type="number" id="aInt" value="${a.interval ?? 10}"></label>
-      <button data-act="anchor">Stage anchor</button>
-      <label class="field"><span class="lbl">Grade step %</span><input type="number" id="gStep" value="${Math.round((d.gradeStep ?? 0.15) * 100)}"></label>
-      <button data-act="gradeStep">Stage</button></div>
+      <button data-act="anchor">Stage anchor</button></div>
+      <div class="row"><label class="field"><span class="lbl">Pay rise per grade %</span><input type="number" id="gStep" value="${Math.round((d.gradeStep ?? 0.15) * 100)}"></label>
+      <button data-act="gradeStep">Stage grade step</button></div>
       <div class="small muted">Now: ${money(d.anchor.pay)} every ${d.anchor.interval} min (${esc(d.anchor.label)}). Recommended = base entry pay × tier × (1 + grade step) ^ grade position.</div></div>
     <table class="t"><thead><tr><th>Job</th><th>Tier</th><th>Grade</th><th class="num">Current</th><th class="num">Recommended</th><th>Status</th><th>No income tax</th></tr></thead><tbody>
     ${jobs.map((j) => arr(j.grades).map((g, i) => `<tr>${i === 0 ? `<td rowspan="${arr(j.grades).length}"><b>${esc(j.label)}</b><div class="small muted">${esc(j.job)}${j.type ? ' · ' + esc(j.type) : ''}</div></td>
@@ -329,10 +334,19 @@
   async function showPreview(apply) {
     const p = await act('preview', {}, { reload: false, quiet: true });
     if (!p) return;
-    const ch = arr(p.changes);
+    // prices that change something players pay today first (biggest change first), then ones nothing prices yet
+    const ch = arr(p.changes).slice().sort((a, b) => ((a.old == null) - (b.old == null)) || (Math.abs(pct(b)) - Math.abs(pct(a))));
+    const row = (c) => {
+      const d = pct(c);
+      return `<tr><td>${esc(c.label)}${c.from ? `<div class="small muted">${esc(c.from)}</div>` : ''}</td>
+        <td class="num">${c.old == null ? '<span class="muted">not priced today</span>' : cents(c.old)}</td>
+        <td class="num"><b>${c.new == null ? 'removed' : cents(c.new)}</b></td>
+        <td class="num ${d > 0 ? 'red' : d < 0 ? 'green' : 'muted'}">${c.old == null || c.new == null ? '' : (d > 0 ? '+' : '') + Math.round(d) + '%'}</td></tr>`;
+    };
     modal(`<h2>${apply ? 'Apply to server' : 'Preview'}</h2><div><b>${esc(p.text)}</b></div>
       <div class="small muted">${arr(p.staged).map((c) => esc(c.text) + ' · ' + esc(c.by)).join('<br>')}</div>
-      <div class="changes">${ch.map((c) => `<div><span>${esc(c.label)}</span><span>${c.old == null ? 'new' : money(c.old)} → <b>${c.new == null ? 'removed' : money(c.new)}</b></span></div>`).join('') || '<div class="muted">No price changes.</div>'}${p.truncated ? '<div class="muted">… more</div>' : ''}</div>
+      ${ch.length ? `<div class="changes"><table class="t"><thead><tr><th>Price</th><th class="num">Now</th><th class="num">After apply</th><th class="num">Change</th></tr></thead><tbody>${ch.map(row).join('')}</tbody></table></div>` : '<div class="muted">No price changes.</div>'}
+      ${p.truncated ? '<div class="small muted">Only the first 200 are listed.</div>' : ''}
       ${apply ? `<label class="field"><span class="lbl">Why (saved in History and the audit log)</span><input id="reason" placeholder="e.g. fuel too cheap"></label>
         <div class="small muted">Applying saves the old set to History, writes prices.json, tells every script and logs it to Discord.</div>` : ''}
       <div class="row" style="justify-content:flex-end"><button data-act="closeModal">Cancel</button>${apply ? '<button class="pri" data-act="apply">Apply</button>' : isOwner() ? '<button class="pri" data-act="applyAsk">Apply…</button>' : ''}</div>`);
@@ -487,6 +501,11 @@
     if (e.key === 'Escape') { if (!$('modal').classList.contains('hidden')) closeModal(); else post('close'); }
     if (e.key === 'Enter' && e.target.id === 'genText') document.querySelector('[data-act="generate"]').click();
   });
+
+  // the panel is designed at 1280 x 800: scale it to the screen so it is never squished or tiny
+  function fit() { const z = Math.max(0.6, Math.min(innerWidth * 0.94 / 1280, innerHeight * 0.92 / 800, 2.5)); $('app').style.zoom = z; }
+  window.addEventListener('resize', fit);
+  fit();
 
   window.addEventListener('message', (e) => {
     const m = e.data || {};

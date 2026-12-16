@@ -69,6 +69,8 @@ Config.Tracking = {
     enabled = true,
     keepDays = 30,                  -- money and tax logs older than this are deleted
     ignoreBelow = 0,                -- don't store changes smaller than this (0 = store all)
+    skipRicherThan = 1000000000,    -- characters holding more than this (admin or test characters) are left out of
+                                    -- the money total, so one $300,000,000,000,000 test character can't skew it
 }
 Config.Alerts = {
     enabled = true,

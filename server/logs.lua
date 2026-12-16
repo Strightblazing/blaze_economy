@@ -206,13 +206,18 @@ end)
 CreateThread(function()
     Wait(15000)
     while true do
+        local cap = tonumber((Config.Tracking or {}).skipRicherThan) or 1000000000
         local ok, row = pcall(MySQL.single.await, [[
-            SELECT COALESCE(SUM(CAST(JSON_UNQUOTE(JSON_EXTRACT(money, '$.cash')) AS DECIMAL(20,0)) +
-                                CAST(JSON_UNQUOTE(JSON_EXTRACT(money, '$.bank')) AS DECIMAL(20,0))), 0) AS total,
+            SELECT COALESCE(SUM(CASE WHEN m <= ? THEN m ELSE 0 END), 0) AS total,
+                   SUM(CASE WHEN m > ? THEN 1 ELSE 0 END) AS skipped,
                    COUNT(*) AS characters
-            FROM players
-        ]])
-        if ok and row then Econ.Supply = { total = tonumber(row.total) or 0, characters = tonumber(row.characters) or 0, at = now() } end
+            FROM (SELECT COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(money, '$.cash')) AS DECIMAL(30,0)), 0) +
+                         COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(money, '$.bank')) AS DECIMAL(30,0)), 0) AS m
+                  FROM players) AS p
+        ]], { cap, cap })
+        if ok and row then
+            Econ.Supply = { total = tonumber(row.total) or 0, skipped = tonumber(row.skipped) or 0, characters = tonumber(row.characters) or 0, at = now() }
+        end
         Wait(10 * 60 * 1000)
     end
 end)
@@ -249,6 +254,7 @@ function Econ.flowSummary()
 
     local supply = Econ.Supply.total or 0
     s.supply = supply
+    s.supplySkipped = (Econ.Supply.skipped or 0) > 0 and Econ.Supply.skipped or nil
     s.growthPctDay = supply > 0 and (s.net * 24 / supply * 100) or nil
     local g = s.growthPctDay or 0
     s.inflation = not s.growthPctDay and 'Unknown' or g > 3 and 'High' or g > 1 and 'Medium' or g < -1 and 'Shrinking' or 'Low'

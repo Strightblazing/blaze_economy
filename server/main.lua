@@ -162,6 +162,43 @@ exports('GetSellBack', GetSellBack)
 exports('GetAnchor', GetAnchor)
 exports('GetStarterMoney', function() return Econ.copy(Econ.State.starter) end)
 
+---------------------------------------------------------------------------
+-- What players pay now, outside the economy: other scripts report their own prices (Blaze Fuel, Mechanic and Medical
+-- do), and ox_inventory shops are read. The preview compares against these, so you see old -> new, not "new".
+---------------------------------------------------------------------------
+Econ.Current = {} -- [id] = { price, from }
+
+--- exports.blaze_economy:ReportPrices({ fuel_liter = 0.92, jerry_can = 25 }, 'Blaze Fuel')
+local function ReportPrices(prices, label)
+    if type(prices) ~= 'table' then return false end
+    local from = label or GetInvokingResource() or 'script'
+    for id, p in pairs(prices) do
+        p = tonumber(p)
+        if type(id) == 'string' and p then Econ.Current[id] = { price = p, from = tostring(from):sub(1, 40) } end
+    end
+    return true
+end
+exports('ReportPrices', ReportPrices)
+
+--- { [id] = { price, label, from } } for the ids in `prices` that something prices today
+function Econ.currentPrices(prices)
+    local ok, _, lowest = pcall(Econ.shops)
+    local byId = {}
+    for name, p in pairs(ok and lowest or {}) do
+        if p ~= math.huge then
+            byId[name] = math.min(byId[name] or math.huge, p)
+            if aliases[name] then byId[aliases[name]] = math.min(byId[aliases[name]] or math.huge, p) end
+        end
+    end
+    local out = {}
+    for id, p in pairs(prices) do
+        local c = Econ.Current[id]
+        if c then out[id] = { price = c.price, label = p.label, from = c.from }
+        elseif byId[id] then out[id] = { price = byId[id], label = p.label, from = 'ox_inventory shops' } end
+    end
+    return out
+end
+
 -- stopped: clear the shared prices so every script goes back to its own config prices
 AddEventHandler('onResourceStop', function(res)
     if res == RES then GlobalState.blazeEconomy = nil end
