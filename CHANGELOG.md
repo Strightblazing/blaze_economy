@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.0 (2026-12-16)
+
+The whole economy, built in one go.
+
+- **Formulas:** every price is minutes of work at the anchor job, with five modes (Casual, Balanced, Realistic, Hardcore, Custom), clean rounding, recommended pay per job and grade (tiers and a grade step), food prices from real hunger and thirst values, and Smart suggest (free keyword rules; learned fixes).
+- **`/economy` menu:** Overview, Jobs & pay, Prices (with an item price generator and vehicle classes), Items (approve, edit, skip, approve all), Crime balance, Taxes & city, Societies, Money flow, History and Settings.
+- **Safe changes:** stage, preview, apply (owner, with a reason), undo and restore any version. Every apply saves a backup in `data/history/`, writes the audit table and logs to Discord. Owner and staff ACE permissions are checked on the server.
+- **Taxes:** sales (ox_inventory `buyItem` hook, lation_shops hook), income (qbx_core `sendPaycheck` → `PayPaycheck`), weekly vehicle and property tax, business tax export. The transfer fee is off (Renewed-Banking has no hook).
+- **City account and budgets:** taxes go to the city account, and departments are paid daily by share or a fixed amount.
+- **Money tracking:** every `OnMoneyChange` sorted by reason, last hour in memory, 30 days in the database; alerts for big transfers, sudden jumps, no-reason changes and repeat sales; weekly report to Discord.
+- **Society calculator:** payroll, income, expenses, runway, starting balance, break-even and product margins per job.
+- **Adapters:** ox_inventory (read; shop prices optional), lation_shops, qbx_core vehicles, pickle_dealerships, op-garages, JG Dealerships and Advanced Garages (read-only).
+- **For other scripts:** `GetPrice`, `GetPrices`, `GetTaxRate`, `GetAnchor`, `ChargeWithTax`, `AddTax`, `TaxBusinessSale`, `LogMoney`, `GetSellBack`, `SuggestPrice`, `GetSocietyPlan`, `PayPaycheck`, the `blaze_economy:pricesChanged` event and `GlobalState.blazeEconomy`.
+- **Web calculator** (`calculator/index.html`): imports jobs, vehicles, items and shops (read as data, never run), with the same formulas, and exports `prices.json`, a Lua block and the pay list.
+- `/econtest` prints sample prices and the Smart suggest examples.
+
 ## 0.1.0 (2026-12-16)
 
 Phase 0: the groundwork.

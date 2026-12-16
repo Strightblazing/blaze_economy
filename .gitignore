@@ -1,7 +1,9 @@
-# Written by the server at runtime
-data/prices.json
-data/history/
-data/custom_keywords.json
+# Written by the server at runtime (the folders are kept with .gitkeep)
+data/*
+!data/.gitkeep
+data/history/*
+!data/history/
+!data/history/.gitkeep
 
 # Local test files
 *.local.lua

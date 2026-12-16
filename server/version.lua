@@ -64,7 +64,7 @@ end
 
 local function banner()
     local line = '^3+' .. ('-'):rep(WIDTH) .. '+^7'
-    local pay, interval = Config.Anchor.pay, Config.Anchor.interval
+    local pay, interval = Econ.Anchor.pay, Econ.Anchor.interval
     local fw = GetResourceState('qbx_core') == 'started' and 'Qbox' or '^1qbx_core not started^7'
     print(line)
     for i = 1, #FLAME do print(boxed('  ' .. FLAME[i] .. '^7' .. WORD[i])) end
@@ -72,8 +72,13 @@ local function banner()
     print(boxed((' '):rep(14) .. '^1' .. ('='):rep(37) .. '^7'))
     print(boxed(''))
     print(boxed(('  ^7ECONOMY ^1v%s^7  ·  by %s  ·  %s'):format(VERSION, AUTHOR, fw)))
-    print(boxed(('  Mode: ^3%s^7  ·  Anchor: %s / %d min'):format(Config.Mode, money(pay), interval)))
+    print(boxed(('  Mode: ^3%s^7  ·  Anchor: %s / %d min  ·  v%d'):format(Econ.State.mode, money(pay), interval, Econ.State.version or 0)))
     print(boxed(('  %s per minute of work  ·  %d prices loaded'):format(money(pay / interval), priceCount())))
+    local names = Adapters and Adapters.names() or {}
+    local adapters = #names > 0 and table.concat(names, ', ') or 'none'
+    if #adapters > WIDTH - 13 then adapters = adapters:sub(1, WIDTH - 16) .. '...' end
+    print(boxed(('  Adapters: %s'):format(adapters)))
+    print(boxed(('  Banking: %s  ·  income tax hook: %s^7'):format(Bank.name(), Econ.incomeHookFound() and '^2on' or '^3off')))
     print(boxed(('  Discord: audit %s^7  ·  alerts %s^7'):format(
         DiscordEnabled('audit') and '^2on' or '^1off', DiscordEnabled('alerts') and '^2on' or '^1off')))
     print(boxed('  ^2Fully started.^7 ' .. TAGLINES[math.random(#TAGLINES)]))
@@ -105,7 +110,7 @@ local function check()
 end
 
 CreateThread(function()
-    Wait(2000) -- after the other startup lines
+    Wait(3000) -- after the other startup lines and the adapters (main.lua starts them after 1 s)
     banner()
     check()
 end)

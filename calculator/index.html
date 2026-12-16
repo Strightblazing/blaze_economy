@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blaze Economy · Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1115;--hd:#14171d;--pn:#181b22;--pn2:#1b1f27;--in:#0b0d11;--ln:#2a2f3a;--ln2:#23272f;--ink:#eef0f4;--ink2:#c9d1dc;--mut:#9aa3b2;--acc:#ff3b30;--acc2:#ff6b61;--ok:#5ee27f;--warn:#ffc04d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0}
+h2{font-size:28px;margin-bottom:4px} h3{font-size:19px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--ln);background:var(--hd);position:sticky;top:0;z-index:3}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 20px}
+.brand{display:flex;align-items:center;gap:10px;font:700 24px "Barlow Condensed",sans-serif}
+.brand span{color:var(--mut);font-weight:600}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:var(--ink2);text-decoration:none;padding:6px 10px;border-radius:8px;font-weight:600;font-size:14px}
+nav a:hover{background:rgba(255,59,48,.12);color:var(--acc2)}
+section{padding:26px 0;border-top:1px solid var(--ln)}
+section:first-of-type{border-top:0}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+input,select,textarea{font:inherit;font-size:15px;background:var(--in);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:7px 10px;min-height:40px}
+textarea{width:100%;font:12px/1.5 Consolas,ui-monospace,monospace;resize:vertical;min-height:120px}
+input[type=number]{width:100px}
+input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--acc)}
+button{font:600 14px Barlow,sans-serif;min-height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--ln);background:var(--pn2);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.sm{min-height:30px;padding:0 10px;font-size:13px}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.field{display:flex;flex-direction:column;gap:3px}
+.lbl{font-size:12px;color:var(--mut)}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.stat .k{font-size:13px;color:var(--mut)} .stat .v{font:700 30px "Barlow Condensed",sans-serif} .stat .s{font-size:13px;color:var(--mut)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.modes button{text-align:left;min-height:62px;padding:8px 12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.modes button b{font:700 19px "Barlow Condensed",sans-serif} .modes button small{opacity:.8}
+.bar{height:8px;background:var(--ln);border-radius:4px;overflow:hidden} .bar i{display:block;height:100%;background:var(--warn)}
+table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:var(--pn);font-size:14px}
+th,td{padding:8px 12px;border-bottom:1px solid var(--ln2);text-align:left;vertical-align:middle}
+th{color:var(--mut);font-weight:500;font-size:12px;background:#161920}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tw{overflow:auto;max-height:560px;border-radius:12px}
+.tag{padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-ok{background:rgba(52,199,89,.15);color:var(--ok)} .t-hi{background:rgba(255,59,48,.15);color:var(--acc2)} .t-lo{background:rgba(255,176,32,.15);color:var(--warn)} .t-n{background:rgba(255,255,255,.08);color:var(--ink2)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--ln2);font-size:14px}
+.it input{width:84px;min-height:30px;padding:2px 6px;text-align:right}
+.price{font:700 19px "Barlow Condensed",sans-serif;color:var(--acc2);white-space:nowrap;text-align:right}
+.muted{color:var(--mut)} .small{font-size:12px} .red{color:var(--acc2)} .green{color:var(--ok)} .amber{color:var(--warn)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px} .kv b{text-align:right}
+details summary{cursor:pointer;color:var(--ink2);font-weight:600}
+footer{color:var(--mut);font-size:13px;padding:30px 0 50px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ff3b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5"/></svg>Blaze Economy <span>· Calculator</span></div>
+  <nav><a href="#import">Import</a><a href="#summary">Summary</a><a href="#jobs">Jobs</a><a href="#prices">Prices</a><a href="#vehicles">Vehicles</a><a href="#items">Items</a><a href="#taxes">Taxes</a><a href="#society">Society</a><a href="#export">Export</a></nav>
+</div></header>
+<main class="wrap">
+
+<section id="import">
+  <h2>Import your server files</h2>
+  <p class="sub">Paste or open the files. They're read as data by a small Lua table reader in this page (nothing is ever run) and saved in this browser only.</p>
+  <div class="grid g2">
+    <div class="card"><div class="row between"><b>qbx_core/shared/jobs.lua</b><input type="file" accept=".lua,.txt" data-file="jobs"></div><textarea id="f_jobs" placeholder="return { ['police'] = { label = 'Police', type = 'leo', grades = { [0] = { name = 'Cadet', payment = 50 } } } }"></textarea></div>
+    <div class="card"><div class="row between"><b>qbx_core/shared/vehicles.lua</b><input type="file" accept=".lua,.txt" data-file="vehicles"></div><textarea id="f_vehicles" placeholder="return { adder = { name = 'Adder', price = 86065, category = 'super' } }"></textarea></div>
+    <div class="card"><div class="row between"><b>ox_inventory/data/items.lua</b><input type="file" accept=".lua,.txt" data-file="items"></div><textarea id="f_items" placeholder="return { ['water'] = { label = 'Water', client = { status = { thirst = 200000 } } } }"></textarea></div>
+    <div class="card"><div class="row between"><b>ox_inventory/data/shops.lua</b><input type="file" accept=".lua,.txt" data-file="shops"></div><textarea id="f_shops" placeholder="return { General = { name = 'Shop', inventory = { { name = 'water', price = 10 } } } }"></textarea></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="pri" id="readFiles">Read files</button><span id="readOut" class="muted"></span><div style="flex:1"></div><button id="resetAll">Reset everything</button></div>
+</section>
+
+<section id="summary">
+  <h2>Anchor and mode</h2>
+  <p class="sub">Every price is minutes of work at the anchor job. Change the anchor or the mode and every price follows.</p>
+  <div class="grid g2">
+    <div class="card">
+      <div class="row">
+        <label class="field"><span class="lbl">Anchor from</span><select id="aSrc"><option value="fixed">A set amount</option><option value="job">A job and grade</option><option value="entry">Average entry-level pay</option></select></label>
+        <label class="field"><span class="lbl">Pay</span><input type="number" id="aPay"></label>
+        <label class="field"><span class="lbl">Every (min)</span><input type="number" id="aInt"></label>
+        <label class="field"><span class="lbl">Grade step %</span><input type="number" id="gStep"></label>
+      </div>
+      <div class="row"><label class="field"><span class="lbl">Job</span><select id="aJob"></select></label><label class="field"><span class="lbl">Grade</span><select id="aGrade"></select></label></div>
+      <div class="small muted" id="anchorNote"></div>
+    </div>
+    <div class="card"><div class="lbl">Mode</div><div class="modes" id="modes"></div>
+      <div class="row" id="customRow"><label class="field"><span class="lbl">Big-ticket ×</span><input type="number" step="0.1" id="cBig"></label><label class="field"><span class="lbl">Everyday ×</span><input type="number" step="0.1" id="cEve"></label><label class="field"><span class="lbl">Crime vs legal ×</span><input type="number" step="0.1" id="cCri"></label></div>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-top:12px" id="stats"></div>
+</section>
+
+<section id="jobs">
+  <h2>Jobs &amp; recommended pay</h2>
+  <p class="sub">Recommended = base entry pay × tier × (1 + grade step) ^ grade position. Overpaid above 120%, underpaid below 80%. Change the tier per job.</p>
+  <div class="tw"><table><thead><tr><th>Job</th><th>Tier</th><th>Grade</th><th class="num">Current</th><th class="num">Recommended</th><th>Status</th></tr></thead><tbody id="jobRows"></tbody></table></div>
+</section>
+
+<section id="prices">
+  <h2>Recommended prices</h2>
+  <p class="sub">Edit the minutes of work; the price follows the anchor and the mode.</p>
+  <div class="cards" id="cats"></div>
+</section>
+
+<section id="vehicles">
+  <h2>Vehicles</h2>
+  <p class="sub">Price by class from vehicles.lua categories, and each car's current price next to it.</p>
+  <div class="cards" id="classes"></div>
+  <div class="row" style="margin:12px 0"><label class="row"><input type="checkbox" id="vOff"> Only cars more than 25% off</label><input id="vSearch" placeholder="Search cars"></div>
+  <div class="tw"><table><thead><tr><th>Car</th><th>Class</th><th class="num">Current</th><th class="num">Recommended</th><th></th></tr></thead><tbody id="vehRows"></tbody></table></div>
+</section>
+
+<section id="items">
+  <h2>Item price generator &amp; Smart suggest</h2>
+  <p class="sub">Free keyword rules, no paid AI. Items with hunger/thirst values use those exact numbers. Approve what's right, fix what isn't: fixes are remembered.</p>
+  <div class="card"><div class="row"><input id="genText" placeholder="Describe an item, e.g. Large iced coffee with an extra shot of caffeine" style="flex:1"><select id="genPlace"><option value="store">Store</option><option value="vending">Vending</option><option value="restaurant">Restaurant</option></select><button class="pri" id="genBtn">Suggest</button></div><div id="genOut"></div></div>
+  <div class="row" style="margin:12px 0"><span id="itemCount" class="muted"></span><div style="flex:1"></div><input id="iSearch" placeholder="Search items"><button id="approveAll">Approve all (not "Needs review")</button></div>
+  <div class="tw"><table><thead><tr><th>Item</th><th>Detected</th><th class="num">Shop price</th><th class="num">Suggested</th><th>Confidence</th><th></th></tr></thead><tbody id="itemRows"></tbody></table></div>
+</section>
+
+<section id="taxes">
+  <h2>Taxes</h2>
+  <p class="sub">Taxes are the main money sink and they fund the departments. Suggested rates go up when money grows too fast and down when it shrinks.</p>
+  <div class="row"><label class="field"><span class="lbl">Money growth per day (% of all player money)</span><input type="number" step="0.5" id="growth" value="0"></label></div>
+  <div class="tw" style="margin-top:12px"><table><thead><tr><th>Tax</th><th>How it's charged</th><th class="num">Your rate</th><th class="num">Suggested</th></tr></thead><tbody id="taxRows"></tbody></table></div>
+</section>
+
+<section id="society">
+  <h2>Society calculator</h2>
+  <p class="sub">Plan a department's or business's account: money in, money out, and how long it lasts.</p>
+  <div class="grid g2">
+    <div class="card">
+      <div class="row"><label class="field"><span class="lbl">Job</span><select id="sJob"></select></label><label class="field"><span class="lbl">Hours on duty / day</span><input type="number" id="sHours" value="3"></label><label class="row"><input type="checkbox" id="sSoc" checked> Paychecks come from the society</label></div>
+      <div id="sGrades"></div>
+      <div class="row"><label class="field"><span class="lbl">Bills / day</span><input type="number" id="sBills" value="24000"></label><label class="field"><span class="lbl">Fines / day</span><input type="number" id="sFines" value="0"></label><label class="field"><span class="lbl">City budget / day</span><input type="number" id="sBudget" value="0"></label><label class="field"><span class="lbl">Sales / day</span><input type="number" id="sSales" value="0"></label></div>
+      <div class="row"><label class="field"><span class="lbl">Restock + fuel / day</span><input type="number" id="sRestock" value="15000"></label><label class="field"><span class="lbl">Vehicles + repairs / day</span><input type="number" id="sVeh" value="0"></label><label class="field"><span class="lbl">Balance now</span><input type="number" id="sBal" value="0"></label></div>
+    </div>
+    <div class="card" id="sOut"></div>
+  </div>
+</section>
+
+<section id="export">
+  <h2>Export</h2>
+  <p class="sub"><b>prices.json</b> drops into <code>blaze_economy/data/prices.json</code> (restart the resource; it becomes the starting set, then use /economy). The Lua block and the pay list are for reference and for jobs.lua.</p>
+  <div class="grid g2">
+    <div class="card"><div class="row between"><b>data/prices.json</b><div class="row"><button class="sm" data-copy="xJson">Copy</button><button class="sm" id="dlJson">Download</button></div></div><textarea id="xJson" rows="12" readonly></textarea></div>
+    <div class="card"><div class="row between"><b>Config.Economy (Lua)</b><button class="sm" data-copy="xLua">Copy</button></div><textarea id="xLua" rows="12" readonly></textarea></div>
+  </div>
+  <div class="card" style="margin-top:12px"><div class="row between"><b>Recommended payment per job grade (paste into jobs.lua)</b><button class="sm" data-copy="xPay">Copy</button></div><textarea id="xPay" rows="10" readonly></textarea></div>
+</section>
+<footer>Blaze Economy calculator · same formulas as the resource (shared/formulas.lua). GPL-3.0.</footer>
+</main>
+
+<script>
+'use strict';
+// ===================================================================== data (port of shared/modes.lua + categories.lua)
+const Modes = {
+  casual: { label: 'Casual', desc: 'Fast progression', big: 0.4, everyday: 0.6, crime: 2.5, taxes: { sales: 4, income: 5, vehicle: 0.25, property: 0.5, business: 8, transfer: 0.5 } },
+  balanced: { label: 'Balanced', desc: 'Standard RP pace', big: 1, everyday: 1, crime: 1.8, taxes: { sales: 6, income: 7, vehicle: 0.5, property: 1, business: 10, transfer: 1 } },
+  realistic: { label: 'Realistic', desc: 'Real-life ratios', big: 3, everyday: 1.2, crime: 1.5, taxes: { sales: 8, income: 10, vehicle: 0.75, property: 1.5, business: 12, transfer: 1 } },
+  hardcore: { label: 'Hardcore', desc: 'Money is tight', big: 5, everyday: 2, crime: 2.2, taxes: { sales: 10, income: 15, vehicle: 1, property: 2, business: 15, transfer: 2 } },
+  custom: { label: 'Custom', desc: 'Your own sliders', big: 1, everyday: 1, crime: 1.8, taxes: { sales: 6, income: 7, vehicle: 0.5, property: 1, business: 10, transfer: 1 } },
+};
+const ModeOrder = ['casual', 'balanced', 'realistic', 'hardcore', 'custom'];
+const Tiers = { civilian: ['Civilian / side job', 0.6], entry: ['Entry', 1], skilled: ['Skilled trade', 1.2], emergency: ['Emergency services', 1.3], supervisor: ['Supervisor', 1.5], command: ['Command / owner', 1.8] };
+const TaxKinds = [['sales', 'Sales tax', 'Added to shop purchases', '%'], ['income', 'Income tax', 'Taken from each paycheck', '%'], ['vehicle', 'Vehicle tax', 'Weekly per owned vehicle, of its value', '% / week'], ['property', 'Property tax', 'Weekly per house or apartment, of its value', '% / week'], ['business', 'Business tax', 'Cut of player business sales', '%'], ['transfer', 'Transfer fee', 'On bank transfers between players (needs a banking hook)', '%']];
+const Categories = [['vehicles', 'Vehicles', 'big'], ['housing', 'Housing', 'big'], ['mechanic', 'Mechanic shop', 'big'], ['towing', 'Towing & impound', 'everyday'], ['fuel', 'Fuel', 'everyday'], ['food', 'Food & drink', 'everyday'], ['medical', 'Medical', 'everyday'], ['shops', 'Shops & tools', 'everyday'], ['electronics', 'Electronics', 'everyday'], ['drugs', 'Drugs (street value)', 'crime'], ['crime', 'Crime payouts', 'crime'], ['crimetools', 'Crime tools', 'everyday'], ['weapons', 'Weapons', 'big'], ['fines', 'Fines & licenses', 'everyday'], ['clothing', 'Clothing', 'everyday'], ['sidejobs', 'Side-job payouts', 'everyday'], ['other', 'Other', 'everyday']].map(([id, label, kind]) => ({ id, label, kind }));
+const CatById = Object.fromEntries(Categories.map((c) => [c.id, c]));
+const Defaults = [
+  ['veh_compact', 'Compact car', 'vehicles', 480], ['veh_sedan', 'Sedan', 'vehicles', 720], ['veh_suv', 'SUV / truck', 'vehicles', 1080], ['veh_muscle', 'Muscle', 'vehicles', 1200], ['veh_sports', 'Sports', 'vehicles', 2400], ['veh_super', 'Super', 'vehicles', 6000], ['veh_motorcycle', 'Motorcycle', 'vehicles', 420], ['veh_rental_day', 'Rental (per day)', 'vehicles', 10],
+  ['house_motel_week', 'Motel (per week)', 'housing', 90], ['house_apartment_week', 'Apartment (per week)', 'housing', 240], ['house_starter', 'Starter house', 'housing', 6000],
+  ['mech_labor_hour', 'Labor rate (per hour)', 'mechanic', 20], ['mech_basic_repair', 'Basic repair', 'mechanic', 8], ['mech_engine_rebuild', 'Engine rebuild', 'mechanic', 20], ['mech_engine_l1', 'Engine upgrade L1', 'mechanic', 30], ['mech_engine_l2', 'Engine upgrade L2', 'mechanic', 70], ['mech_engine_l3', 'Engine upgrade L3', 'mechanic', 120], ['mech_engine_l4', 'Engine upgrade L4', 'mechanic', 200], ['mech_brakes_level', 'Brakes (per level)', 'mechanic', 25], ['mech_transmission_level', 'Transmission (per level)', 'mechanic', 35], ['mech_suspension_level', 'Suspension (per level)', 'mechanic', 20], ['mech_armor_level', 'Armor (per level)', 'mechanic', 60], ['mech_turbo', 'Turbo', 'mechanic', 150], ['mech_respray', 'Respray', 'mechanic', 10], ['mech_cosmetic', 'Cosmetic part', 'mechanic', 5], ['mech_wheels', 'Wheels', 'mechanic', 8], ['mech_lights', 'Lights (xenon / neon)', 'mechanic', 5], ['mech_wash', 'Car wash', 'mechanic', 1],
+  ['tow_call', 'Tow call', 'towing', 6], ['impound_release', 'Impound release', 'towing', 12], ['garage_transfer', 'Garage transfer', 'towing', 4],
+  ['fuel_liter', 'Fuel per liter', 'fuel', 0.05], ['fuel_full_tank', 'Full tank', 'fuel', 3], ['jerry_can', 'Jerry can (empty)', 'fuel', 0.5],
+  ['med_revive_bill', 'Revive bill', 'medical', 5], ['med_treatment', 'Treatment', 'medical', 2], ['med_checkin', 'Hospital check-in', 'medical', 5], ['med_respawn', 'Respawn fee', 'medical', 8], ['med_ai_ems', 'AI EMS response', 'medical', 10],
+  ['food_sandwich', 'Sandwich (store)', 'food', 1], ['food_chips', 'Chips (store)', 'food', 0.5], ['food_donut', 'Donut (store)', 'food', 0.42], ['drink_water', 'Water (store)', 'food', 0.42], ['drink_soda', 'Soda (store)', 'food', 0.5], ['drink_coffee', 'Coffee (store)', 'food', 0.5], ['food_candy_vending', 'Candy bar (vending)', 'food', 0.5], ['drink_water_vending', 'Water (vending)', 'food', 0.5], ['food_burger_meal', 'Burger meal (restaurant)', 'food', 2], ['food_pizza_slice', 'Pizza slice (restaurant)', 'food', 1.25],
+  ['shop_repair_kit', 'Repair kit', 'shops', 6], ['shop_binoculars', 'Binoculars', 'shops', 5], ['shop_phone', 'Phone', 'electronics', 15], ['shop_radio', 'Radio', 'electronics', 10],
+  ['crime_lockpick', 'Lockpick', 'crimetools', 4], ['crime_advanced_lockpick', 'Advanced lockpick', 'crimetools', 8],
+  ['drug_weed_bag', 'Weed bag', 'drugs', 1.5], ['drug_coke_bag', 'Coke bag', 'drugs', 4], ['drug_meth_bag', 'Meth bag', 'drugs', 5], ['drug_weed_seed', 'Weed seeds (buy)', 'drugs', 1],
+  ['rob_store', 'Store robbery', 'crime', 15], ['rob_house', 'House robbery', 'crime', 25], ['rob_jewelry', 'Jewelry store', 'crime', 60], ['rob_truck', 'Armored truck', 'crime', 120], ['rob_bank', 'Bank heist', 'crime', 240],
+  ['weapon_pistol', 'Pistol', 'weapons', 60], ['weapon_ammo_pistol', 'Pistol ammo (box)', 'weapons', 2],
+  ['fine_speeding', 'Speeding ticket', 'fines', 4], ['fine_reckless', 'Reckless driving', 'fines', 10], ['fine_felony', 'Felony fine', 'fines', 40], ['license_driver', "Driver's license", 'fines', 10], ['license_weapon', 'Weapon license', 'fines', 60],
+  ['clothing_outfit', 'Outfit', 'clothing', 5], ['clothing_item', 'Clothing item', 'clothing', 1],
+  ['job_trucker_run', 'Trucker run', 'sidejobs', 8], ['job_taxi_fare', 'Taxi fare', 'sidejobs', 2], ['job_bus_route', 'Bus route', 'sidejobs', 6], ['job_garbage_load', 'Garbage load', 'sidejobs', 5],
+].map(([id, label, cat, m]) => ({ id, label, cat, m }));
+const VehicleClasses = { compacts: 480, sedans: 720, coupes: 900, suvs: 1080, muscle: 1200, sportsclassics: 1800, sports: 2400, super: 6000, motorcycles: 420, offroad: 900, vans: 720, utility: 900, industrial: 1500, commercial: 1500, service: 900, cycles: 10, boats: 1500, helicopters: 12000, planes: 15000, emergency: 900, military: 9000, openwheel: 6000 };
+const Food = { dollarsPerPercent: 4.5, drinkThirst: 15, drinkHungerExtra: 8, foodHunger: 20, mealThirst: 10, effectBonus: 1.25, places: { store: 1, vending: 1.2, restaurant: 0.8 } };
+const KeywordRules = [
+  { cat: 'medical', sub: 'Advanced EMS', m: 2.5, sold: 'EMS only', words: ['iv', 'tubing', 'saline', 'intubation', 'oxygen', 'defib', 'aed', 'cervical collar', 'c-collar', 'epinephrine', 'epi pen', 'narcan', 'morphine', 'suction', 'bvm', 'ecg'] },
+  { cat: 'medical', sub: 'Trauma', m: 1.5, heals: 15, sold: 'Public + EMS', words: ['tourniquet', 'splint', 'trauma', 'chest seal', 'hemostatic', 'burn dressing'] },
+  { cat: 'medical', sub: 'First aid', m: 1, heals: 10, sold: 'Public', words: ['bandage', 'gauze', 'first aid', 'medkit', 'painkiller', 'ibuprofen', 'ice pack', 'heal'] },
+  { cat: 'mechanic', sub: 'Parts', m: 6, sold: 'Mechanic only', words: ['tire', 'tyre', 'brake', 'engine part', 'spark plug', 'battery', 'radiator', 'transmission'] },
+  { cat: 'mechanic', sub: 'Kits', m: 5, sold: 'Public', words: ['repair kit', 'cleaning kit', 'toolbox'] },
+  { cat: 'electronics', m: 12, sold: 'Public', words: ['phone', 'radio', 'laptop', 'tablet', 'gps', 'camera'] },
+  { cat: 'crimetools', sub: 'Tools', m: 8, sold: 'Illegal', words: ['thermite', 'hacking', 'c4', 'advanced lockpick', 'lockpick'] },
+  { cat: 'shops', sub: 'Tool', m: 4, sold: 'Public', words: ['wrench', 'screwdriver', 'crowbar', 'rope', 'flashlight', 'binoculars', 'shovel', 'fishing rod'] },
+  { cat: 'food', sub: 'Drink', food: 'drink', sold: 'Public', words: ['water', 'soda', 'cola', 'coffee', 'juice', 'tea', 'lemonade', 'milk', 'beer', 'smoothie', 'shake', 'espresso'] },
+  { cat: 'food', sub: 'Food', food: 'food', sold: 'Public', words: ['burger', 'sandwich', 'taco', 'pizza', 'chips', 'donut', 'candy', 'fries', 'hot dog', 'salad', 'burrito', 'snack', 'combo'] },
+];
+const Modifiers = {
+  size: [{ id: 'Bundle', mult: 3, words: ['box of', 'pack of', 'case of', 'bundle'] }, { id: 'Large', mult: 1.6, words: ['large', 'big', 'double', 'xl', 'combo', 'meal'] }, { id: 'Small', mult: 0.6, words: ['small', 'mini', 'can', 'cup', 'snack'] }],
+  quality: [{ id: 'Cheap', mult: 0.8, words: ['cheap', 'gas station', 'generic', 'basic'] }, { id: 'Premium', mult: 1.3, words: ['premium', 'gourmet', 'fresh', 'artisan', 'homemade'] }],
+  effect: [{ id: 'Stamina', words: ['energy', 'caffeine', 'espresso', 'shot of'] }, { id: 'Stress relief', words: ['calming', 'relaxing', 'chamomile'] }],
+  hungerAlso: ['smoothie', 'shake', 'milk'], thirstAlso: ['combo', 'meal'],
+};
+
+// ===================================================================== formulas (port of shared/formulas.lua)
+const E = {};
+E.round = (v) => { v = +v || 0; if (v <= 0) return 0; const s = v < 10 ? 1 : v < 100 ? 5 : v < 1000 ? 10 : v < 10000 ? 50 : v < 100000 ? 500 : 1000; return Math.max(s, Math.floor(v / s + 0.5) * s); };
+E.roundItem = (v) => { v = +v || 0; if (v <= 0) return 0; if (v < 10) return Math.max(1, Math.floor(v + 0.5)); if (v < 1000) return Math.max(5, Math.floor(v / 5 + 0.5) * 5); return E.round(v); };
+E.money = (n) => (n == null || isNaN(n) ? '—' : (n < 0 ? '-$' : '$') + Math.round(Math.abs(n)).toLocaleString('en-US'));
+E.perMinute = (pay, interval) => (+pay || 0) / ((+interval > 0) ? +interval : 10);
+E.multipliers = (st) => { const m = Modes[st.mode] || Modes.balanced; if (st.mode === 'custom' && st.custom) return { big: +st.custom.big || m.big, everyday: +st.custom.everyday || m.everyday, crime: +st.custom.crime || m.crime }; return { big: m.big, everyday: m.everyday, crime: m.crime }; };
+E.kindMult = (kind, mults) => (kind === 'big' ? mults.big : kind === 'crime' ? mults.everyday * mults.crime / 1.8 : mults.everyday);
+E.priceFor = (minutes, kind, perMin, mults, q = 1, place = 1) => E.round((+minutes || 0) * perMin * E.kindMult(kind, mults) * q * place);
+E.foodPrice = (h, t, perMin, mults, place, quality, effect) => { const pct = (+h || 0) + (+t || 0); const p = Food.places[place || 'store'] || 1; return E.roundItem(pct * Food.dollarsPerPercent * (perMin / 120) * p * (quality || 1) * (effect ? Food.effectBonus : 1) * mults.everyday); };
+E.computePrices = (st, perMin) => {
+  const mults = E.multipliers(st), out = {}, edits = st.minutes || {};
+  for (const d of Defaults) { if (st.disabled && st.disabled[d.id]) continue; const c = CatById[d.cat] || CatById.other; const minutes = edits[d.id] != null ? +edits[d.id] : d.m; out[d.id] = { id: d.id, label: d.label, cat: c.id, kind: c.kind, minutes, price: E.priceFor(minutes, c.kind, perMin, mults), source: 'default' }; }
+  for (const [id, it] of Object.entries(st.items || {})) {
+    const c = CatById[it.cat] || CatById.other; let minutes = edits[id] != null ? +edits[id] : it.minutes != null ? +it.minutes : null, price;
+    if (minutes == null && it.food) { price = E.foodPrice(it.hunger, it.thirst, perMin, mults, it.place, it.qualityMult, it.effect); minutes = perMin > 0 ? price / perMin : 0; }
+    else { minutes = minutes || 0; price = E.roundItem(minutes * perMin * E.kindMult(c.kind, mults)); }
+    out[id] = { id, label: it.label || id, cat: c.id, kind: c.kind, minutes, price, source: 'item' };
+  }
+  return out;
+};
+E.guessTier = (name, label, type) => {
+  const n = ((name || '') + ' ' + (label || '')).toLowerCase(); type = (type || '').toLowerCase();
+  if (name === 'unemployed' || n.includes('unemploy')) return 'civilian';
+  if (['leo', 'ems', 'fire'].includes(type) || ['police', 'sheriff', 'fire', 'ambulance', 'ems', 'doctor', 'trooper', 'ranger'].some((w) => n.includes(w))) return 'emergency';
+  if (type === 'mechanic' || ['mechanic', 'tow', 'bennys', 'customs'].some((w) => n.includes(w))) return 'skilled';
+  if (['taxi', 'bus', 'trucker', 'garbage', 'news', 'vineyard', 'hotdog', 'delivery'].some((w) => n.includes(w))) return 'civilian';
+  return 'entry';
+};
+E.sortedGrades = (job) => Object.entries(job.grades || {}).map(([lvl, g]) => ({ level: +lvl || 0, name: g.name || String(lvl), payment: +g.payment || 0, isboss: g.isboss })).sort((a, b) => a.level - b.level).map((g, i) => ({ ...g, position: i }));
+E.tierOf = (st, name, job) => { const key = (st.tiers && st.tiers[name]) || E.guessTier(name, job && job.label, job && job.type); return [key, (Tiers[key] || Tiers.entry)[1]]; };
+E.resolveAnchor = (st, jobs) => {
+  const a = st.anchor || {}, step = st.gradeStep ?? 0.15, interval = +a.interval || 10;
+  let pay = +a.pay || 1200, label = 'Set amount', base = null;
+  if (a.source === 'job' && jobs && jobs[a.job]) {
+    const job = jobs[a.job];
+    for (const g of E.sortedGrades(job)) if (g.level === +a.grade) { pay = g.payment; label = `${job.label || a.job} · ${g.name}`; base = pay / (E.tierOf(st, a.job, job)[1] * Math.pow(1 + step, g.position)); }
+  } else if (a.source === 'entry' && jobs) {
+    let sum = 0, n = 0;
+    for (const [name, job] of Object.entries(jobs)) { const g0 = E.sortedGrades(job)[0]; if (E.tierOf(st, name, job)[0] !== 'civilian' && g0 && g0.payment > 0) { sum += g0.payment; n++; } }
+    if (n > 0) { pay = Math.floor(sum / n + 0.5); label = `Average entry pay (${n} jobs)`; }
+  }
+  return { pay, interval, perMinute: E.perMinute(pay, interval), label, base: base ?? pay, source: a.source || 'fixed', job: a.job, grade: a.grade };
+};
+E.recommendedPay = (base, mult, step, pos) => E.round(base * mult * Math.pow(1 + (step ?? 0.15), pos || 0));
+E.payStatus = (cur, rec, isAnchor) => { if (isAnchor) return 'Anchor'; if (!rec) return 'Balanced'; const r = (cur || 0) / rec; return r > 1.2 ? 'Overpaid' : r < 0.8 ? 'Underpaid' : 'Balanced'; };
+E.jobTable = (st, jobs, anchor) => Object.entries(jobs || {}).map(([name, job]) => {
+  const [tier, mult] = E.tierOf(st, name, job);
+  return { job: name, label: job.label || name, type: job.type, tier, grades: E.sortedGrades(job).map((g) => { const rec = E.recommendedPay(anchor.base, mult, st.gradeStep ?? 0.15, g.position); return { level: g.level, name: g.name, current: g.payment, recommended: rec, status: E.payStatus(g.payment, rec, anchor.source === 'job' && anchor.job === name && +anchor.grade === g.level) }; }) };
+}).sort((a, b) => String(a.label).localeCompare(String(b.label)));
+E.vehicleClassPrice = (cat, perMin, mults) => E.round((VehicleClasses[(cat || '').toLowerCase()] || 900) * perMin * mults.big);
+E.normalize = (...parts) => ' ' + parts.filter((p) => typeof p === 'string').join(' ').toLowerCase().replace(/[_-]/g, ' ').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ') + ' ';
+E.hasWord = (text, word) => { const w = E.normalize(word).slice(1, -1); if (!w) return false; return w.length <= 3 ? text.includes(' ' + w + ' ') : text.includes(' ' + w); };
+const firstHit = (text, words) => words.find((w) => E.hasWord(text, w));
+const modifier = (text, list) => list.find((m) => firstHit(text, m.words));
+E.suggest = (item, perMin, mults, custom, place) => {
+  const text = E.normalize(item.name, item.label, item.description);
+  const s = { name: item.name, label: item.label, place: place || 'store' };
+  const sizeM = modifier(text, Modifiers.size), qualM = modifier(text, Modifiers.quality), effM = modifier(text, Modifiers.effect);
+  s.size = sizeM ? sizeM.id : 'Regular'; s.quality = qualM ? qualM.id : 'Standard'; s.effect = effM ? effM.id : null;
+  const sizeMult = sizeM ? sizeM.mult : 1, qualMult = qualM ? qualM.mult : 1; s.qualityMult = qualMult;
+  let rule = null, learned = false;
+  for (const c of custom || []) { if ((c.words || []).length && c.words.every((w) => E.hasWord(text, w))) { rule = c; learned = true; break; } }
+  if (!rule) rule = KeywordRules.find((r) => firstHit(text, r.words)) || null;
+  if (!rule) { s.cat = 'other'; s.confidence = 'Needs review'; return s; }
+  Object.assign(s, { cat: rule.cat, sub: rule.sub, sold: rule.sold, heals: rule.heals, rule: learned ? 'learned' : 'keyword' });
+  const c = CatById[rule.cat] || CatById.other;
+  if (rule.food) {
+    s.food = rule.food; const st = item.status;
+    if (st && ((+st.hunger || 0) > 0 || (+st.thirst || 0) > 0)) { s.hunger = Math.floor(Math.max(0, +st.hunger || 0) / 10000 + 0.5); s.thirst = Math.floor(Math.max(0, +st.thirst || 0) / 10000 + 0.5); s.fromStatus = true; }
+    else if (learned && (rule.hunger || rule.thirst)) { s.hunger = +rule.hunger || 0; s.thirst = +rule.thirst || 0; }
+    else if (rule.food === 'drink') { s.thirst = Math.floor(Food.drinkThirst * sizeMult + 0.5); s.hunger = firstHit(text, Modifiers.hungerAlso) ? Math.floor(Food.drinkHungerExtra * sizeMult + 0.5) : 0; }
+    else { s.hunger = Math.floor(Food.foodHunger * sizeMult + 0.5); s.thirst = firstHit(text, Modifiers.thirstAlso) ? Food.mealThirst : 0; }
+    s.price = E.foodPrice(s.hunger, s.thirst, perMin, mults, s.place, qualMult, s.effect != null);
+    s.minutes = perMin > 0 ? s.price / perMin : 0;
+    s.confidence = (learned || sizeM || qualM || effM) ? 'High' : 'Medium';
+  } else {
+    const base = +rule.m || 1;
+    s.price = E.roundItem(base * perMin * sizeMult * qualMult * E.kindMult(c.kind, mults));
+    s.minutes = base * sizeMult * qualMult; s.confidence = 'High';
+  }
+  return s;
+};
+E.keyWords = (item) => {
+  const skip = new Set(['a', 'an', 'the', 'of', 'with', 'and', 'for', 'to']);
+  [Modifiers.size, Modifiers.quality, Modifiers.effect].forEach((g) => g.forEach((m) => m.words.forEach((w) => skip.add(w))));
+  const out = [];
+  for (const w of E.normalize(item.label || item.name).trim().split(' ')) { if (!skip.has(w) && !out.includes(w) && w.length > 1 && !/^\d+$/.test(w)) out.push(w); if (out.length >= 3) break; }
+  return out;
+};
+E.suggestTaxes = (mode, growth, band = { high: 3, low: -1 }) => {
+  const base = (Modes[mode] || Modes.balanced).taxes; let f = 1;
+  if (growth != null && growth > band.high) f = Math.min(1.5, 1 + (growth - band.high) * 0.1); else if (growth != null && growth < band.low) f = Math.max(0.6, 1 + (growth - band.low) * 0.1);
+  const out = {}; for (const [k, v] of Object.entries(base)) out[k] = Math.floor(v * f * 100 + 0.5) / 100; return [out, f];
+};
+E.society = (input) => {
+  const interval = +input.interval || 10, hours = +input.hours || 0; let payroll = 0, staff = 0;
+  for (const g of input.grades || []) { const n = +g.count || 0; staff += n; payroll += n * hours * (+g.pay || 0) * 60 / interval; }
+  const payrollCost = input.paidBySociety ? payroll : 0;
+  let income = 0, expenses = 0; Object.values(input.income || {}).forEach((v) => income += +v || 0); Object.values(input.expenses || {}).forEach((v) => expenses += +v || 0);
+  const budget = +(input.income || {}).budget || 0, daily = income - expenses - payrollCost;
+  return { payroll, payrollCost, staff, income, expenses, daily, weekly: daily * 7, runwayDays: daily < 0 ? (+input.balance || 0) / -daily : null, startingBalance: E.round((payrollCost + expenses) * 14), breakEvenBudget: daily < 0 ? E.round(budget - daily) : budget,
+    advice: daily < 0 ? (input.paidBySociety ? `Needs about ${E.money(-daily)}/day of city funding, or pay these paychecks from the server (qbx_core paycheckSociety = false).` : `Needs about ${E.money(-daily)}/day of city funding to break even.`) : `Makes ${E.money(daily)}/day at this rate.` };
+};
+
+// ===================================================================== Lua table reader (data only, never runs anything)
+function luaRead(src) {
+  let i = 0; const n = src.length;
+  const tokens = [];
+  while (i < n) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (c === '-' && src[i + 1] === '-') { // comments
+      const m = src.slice(i + 2).match(/^\[(=*)\[/);
+      if (m) { const close = ']' + m[1] + ']'; const j = src.indexOf(close, i + 2 + m[0].length); i = j < 0 ? n : j + close.length; }
+      else { const j = src.indexOf('\n', i); i = j < 0 ? n : j + 1; }
+      continue;
+    }
+    if (c === '[' && /^\[=*\[/.test(src.slice(i))) { const m = src.slice(i).match(/^\[(=*)\[/); const close = ']' + m[1] + ']'; const j = src.indexOf(close, i + m[0].length); tokens.push({ t: 'str', v: src.slice(i + m[0].length, j < 0 ? n : j) }); i = j < 0 ? n : j + close.length; continue; }
+    if (c === '"' || c === "'" || c === '`') {
+      let j = i + 1, s = '';
+      while (j < n && src[j] !== c) { if (src[j] === '\\') { const e = src[j + 1]; s += e === 'n' ? '\n' : e === 't' ? '\t' : e; j += 2; } else s += src[j++]; }
+      tokens.push({ t: 'str', v: s }); i = j + 1; continue;
+    }
+    const num = src.slice(i).match(/^(0x[0-9a-fA-F]+|\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+)/);
+    if (num) { tokens.push({ t: 'num', v: Number(num[0]) }); i += num[0].length; continue; }
+    const name = src.slice(i).match(/^[A-Za-z_][A-Za-z0-9_]*/);
+    if (name) { tokens.push({ t: 'name', v: name[0] }); i += name[0].length; continue; }
+    const op = src.slice(i).match(/^(==|~=|<=|>=|\.\.\.|\.\.|::|[{}\[\]=,;().:#+\-*/%^<>])/);
+    tokens.push({ t: 'op', v: op ? op[0] : c }); i += op ? op[0].length : 1;
+  }
+  let p = 0;
+  const peek = () => tokens[p], next = () => tokens[p++];
+  const isOp = (v) => tokens[p] && tokens[p].t === 'op' && tokens[p].v === v;
+  function skipBalanced(open, close) { let depth = 0; do { const t = next(); if (!t) return; if (t.t === 'op' && t.v === open) depth++; else if (t.t === 'op' && t.v === close) depth--; } while (depth > 0 && p < tokens.length); }
+  function skipFunction() { let depth = 1; while (p < tokens.length && depth > 0) { const t = next(); if (t.t === 'name') { if (['function', 'if', 'do', 'while', 'for'].includes(t.v)) { if (t.v === 'while' || t.v === 'for') { /* 'do' follows and opens the block */ } else depth++; } else if (t.v === 'end') depth--; } } }
+  function value() {
+    const t = peek(); if (!t) return null;
+    if (t.t === 'op' && t.v === '{') return table();
+    if (t.t === 'str') { next(); return t.v; }
+    if (t.t === 'num') { next(); return t.v; }
+    if (t.t === 'op' && t.v === '-') { next(); const v = value(); return typeof v === 'number' ? -v : null; }
+    if (t.t === 'name') {
+      next();
+      if (t.v === 'true') return true; if (t.v === 'false') return false; if (t.v === 'nil') return null;
+      if (t.v === 'function') { skipFunction(); return null; }
+      // a variable, call or expression (vec3(...), locale('x'), joaat('x')): skip it
+      while (p < tokens.length) {
+        if (isOp('(')) skipBalanced('(', ')'); else if (isOp('[')) skipBalanced('[', ']');
+        else if (isOp('.') || isOp(':')) { next(); next(); } else if (peek().t === 'str') next(); else break;
+      }
+      return null;
+    }
+    next(); return null;
+  }
+  function table() {
+    next(); // {
+    const obj = {}; let idx = 1, positional = true, hasKeys = false;
+    while (p < tokens.length && !isOp('}')) {
+      let key;
+      if (isOp('[')) { next(); key = value(); while (p < tokens.length && !isOp(']')) next(); next(); if (isOp('=')) next(); }
+      else if (peek().t === 'name' && tokens[p + 1] && tokens[p + 1].t === 'op' && tokens[p + 1].v === '=') { key = next().v; next(); }
+      let v = value();
+      // skip trailing expression bits (e.g. 1 * 1000, 'a' .. 'b')
+      while (p < tokens.length && peek().t === 'op' && !['}', ',', ';'].includes(peek().v)) { next(); value(); }
+      if (key === undefined) { obj[idx++] = v; } else { obj[key] = v; hasKeys = true; if (typeof key !== 'number') positional = false; }
+      if (isOp(',') || isOp(';')) next();
+    }
+    next(); // }
+    if (!hasKeys && positional) { const a = []; for (let k = 1; k < idx; k++) a.push(obj[k]); return a; }
+    return obj;
+  }
+  // every top-level table; the biggest one is the data
+  let best = null, bestSize = -1;
+  while (p < tokens.length) {
+    if (isOp('{')) { const start = p; let t; try { t = table(); } catch (e) { p = start + 1; continue; } const size = Array.isArray(t) ? t.length : Object.keys(t).length; if (size > bestSize) { best = t; bestSize = size; } }
+    else next();
+  }
+  return best;
+}
+
+// ===================================================================== state
+const KEY = 'blaze_economy_calc_v1';
+const blank = () => ({ files: { jobs: '', vehicles: '', items: '', shops: '' }, mode: 'balanced', custom: { big: 1, everyday: 1, crime: 1.8 }, anchor: { source: 'fixed', pay: 1200, interval: 10, job: '', grade: 0 }, gradeStep: 0.15, minutes: {}, disabled: {}, items: {}, skipped: {}, tiers: {}, taxes: { ...Modes.balanced.taxes }, learned: [] });
+let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
+if (!S || !S.anchor) S = blank();
+let D = { jobs: {}, vehicles: {}, items: {}, shops: {} };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = E.money;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+const tag = (s) => `<span class="tag ${{ Overpaid: 't-hi', Underpaid: 't-lo', Balanced: 't-ok', Anchor: 't-n', High: 't-ok', Medium: 't-n', 'Needs review': 't-lo', high: 't-hi', low: 't-lo', ok: 't-ok' }[s] || 't-n'}">${esc(s)}</span>`;
+
+function readFiles() {
+  const out = [];
+  for (const k of ['jobs', 'vehicles', 'items', 'shops']) {
+    S.files[k] = $('f_' + k).value;
+    try { const t = S.files[k].trim() ? luaRead(S.files[k]) : null; D[k] = t && !Array.isArray(t) ? t : (Array.isArray(t) && k === 'vehicles' ? Object.fromEntries(t.filter((v) => v && v.model).map((v) => [v.model, v])) : t || {}); }
+    catch (e) { D[k] = {}; out.push(`${k}: could not read`); }
+  }
+  const jobs = Object.keys(D.jobs).length, grades = Object.values(D.jobs).reduce((a, j) => a + Object.keys((j && j.grades) || {}).length, 0);
+  $('readOut').textContent = `Found ${jobs} jobs · ${grades} grades · ${Object.keys(D.vehicles).length} vehicles · ${Object.keys(D.items).length} items · ${Object.keys(D.shops).length} shops` + (out.length ? ' · ' + out.join(', ') : '');
+  save();
+}
+
+// ===================================================================== render
+function render() {
+  const anchor = E.resolveAnchor(S, D.jobs), mults = E.multipliers(S), prices = E.computePrices(S, anchor.perMinute);
+  // anchor controls
+  $('aSrc').value = S.anchor.source || 'fixed'; $('aPay').value = S.anchor.pay; $('aInt').value = S.anchor.interval; $('gStep').value = Math.round((S.gradeStep ?? 0.15) * 100);
+  const jobNames = Object.keys(D.jobs).sort();
+  $('aJob').innerHTML = jobNames.map((j) => `<option value="${esc(j)}" ${j === S.anchor.job ? 'selected' : ''}>${esc((D.jobs[j] || {}).label || j)}</option>`).join('') || '<option value="">Import jobs.lua first</option>';
+  const ajob = D.jobs[S.anchor.job];
+  $('aGrade').innerHTML = ajob ? E.sortedGrades(ajob).map((g) => `<option value="${g.level}" ${g.level === +S.anchor.grade ? 'selected' : ''}>${esc(g.name)} (${money(g.payment)})</option>`).join('') : '';
+  $('anchorNote').textContent = `Anchor: ${money(anchor.pay)} every ${anchor.interval} min (${anchor.label}).`;
+  $('modes').innerHTML = ModeOrder.map((id) => `<button class="${id === S.mode ? 'on' : ''}" data-mode="${id}"><b>${Modes[id].label}</b><small>${Modes[id].desc}</small></button>`).join('');
+  $('customRow').style.display = S.mode === 'custom' ? '' : 'none';
+  $('cBig').value = S.custom.big; $('cEve').value = S.custom.everyday; $('cCri').value = S.custom.crime;
+  const car = prices.veh_compact ? prices.veh_compact.price : 0, hrs = anchor.perMinute ? car / anchor.perMinute / 60 : 0;
+  $('stats').innerHTML = `<div class="card stat"><div class="k">Anchor pay</div><div class="v">${money(anchor.pay)}</div><div class="s">every ${anchor.interval} min</div></div>
+    <div class="card stat"><div class="k">Per hour</div><div class="v">${money(anchor.perMinute * 60)}</div><div class="s">on duty</div></div>
+    <div class="card stat"><div class="k">One minute of work</div><div class="v">${money(anchor.perMinute)}</div><div class="s">the unit every price uses</div></div>
+    <div class="card stat"><div class="k">Starter car</div><div class="v red">${hrs < 10 ? hrs.toFixed(1) : Math.round(hrs)} hrs</div><div class="s">${money(car)} compact</div></div>
+    <div class="card stat" style="grid-column:1/-1"><div class="row between"><span>Crime vs legal pay</span><b class="amber">${mults.crime}× legal pay</b></div><div class="bar"><i style="width:${Math.min(100, mults.crime / 3 * 100)}%"></i></div><div class="s">Drug and robbery payouts are tuned so crime earns more but carries risk.</div></div>`;
+  // jobs
+  const rows = E.jobTable(S, D.jobs, anchor);
+  $('jobRows').innerHTML = rows.map((j) => j.grades.map((g, i) => `<tr>${i === 0 ? `<td rowspan="${j.grades.length}"><b>${esc(j.label)}</b><div class="small muted">${esc(j.job)}${j.type ? ' · ' + esc(j.type) : ''}</div></td><td rowspan="${j.grades.length}"><select data-tier="${esc(j.job)}">${Object.entries(Tiers).map(([id, t]) => `<option value="${id}" ${id === j.tier ? 'selected' : ''}>${t[0]} ×${t[1]}</option>`).join('')}</select></td>` : ''}<td>${esc(g.name)}</td><td class="num">${money(g.current)}</td><td class="num"><b>${money(g.recommended)}</b></td><td>${tag(g.status)}</td></tr>`).join('')).join('') || '<tr><td colspan="6" class="muted">Import jobs.lua to see every job and grade.</td></tr>';
+  // prices
+  const byCat = {}; Object.values(prices).forEach((p) => (byCat[p.cat] = byCat[p.cat] || []).push(p));
+  $('cats').innerHTML = Categories.filter((c) => byCat[c.id]).map((c) => { const kind = { big: ['Big ticket', 't-lo'], crime: ['Illegal', 't-hi'], everyday: ['Everyday', 't-n'] }[c.kind]; return `<div class="card"><div class="row between"><h3>${esc(c.label)}</h3><span class="tag ${kind[1]}">${kind[0]}</span></div><div class="row between small muted"><span>Item</span><span>Minutes · Price</span></div>${byCat[c.id].sort((a, b) => a.minutes - b.minutes).map((p) => `<div class="it"><span title="${esc(p.id)}">${esc(p.label)}</span><input type="number" step="0.05" value="${+p.minutes.toFixed(2)}" data-min="${esc(p.id)}" aria-label="Minutes of work for ${esc(p.label)}"><span class="price">${money(p.price)}</span></div>`).join('')}</div>`; }).join('');
+  // vehicles
+  $('classes').innerHTML = Object.entries(VehicleClasses).sort((a, b) => a[1] - b[1]).map(([c, m]) => `<div class="row between"><span>${esc(c)} <span class="small muted">${m} min</span></span><b class="price">${money(E.vehicleClassPrice(c, anchor.perMinute, mults))}</b></div>`).join('');
+  const vq = $('vSearch').value.toLowerCase(), off = $('vOff').checked;
+  const vrows = Object.entries(D.vehicles).map(([model, v]) => { const rec = E.vehicleClassPrice(v.category, anchor.perMinute, mults), cur = +v.price || 0, r = rec ? cur / rec : 1; return { model, v, rec, cur, note: r > 1.25 ? 'high' : r < 0.75 ? 'low' : 'ok' }; })
+    .filter((x) => (!off || x.note !== 'ok') && (!vq || (x.model + ' ' + (x.v.name || '') + ' ' + (x.v.brand || '')).toLowerCase().includes(vq))).sort((a, b) => a.model.localeCompare(b.model));
+  $('vehRows').innerHTML = vrows.slice(0, 500).map((x) => `<tr><td><b>${esc(x.v.brand || '')} ${esc(x.v.name || x.model)}</b><div class="small muted">${esc(x.model)}</div></td><td>${esc(x.v.category || '?')}</td><td class="num">${money(x.cur)}</td><td class="num"><b>${money(x.rec)}</b></td><td>${tag(x.note)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Import vehicles.lua to compare every car.</td></tr>';
+  renderItems(anchor, mults);
+  // taxes
+  const [sug] = E.suggestTaxes(S.mode, +$('growth').value);
+  $('taxRows').innerHTML = TaxKinds.map(([id, label, how, unit]) => `<tr><td><b>${label}</b></td><td class="small">${how}</td><td class="num"><input type="number" step="0.25" data-tax="${id}" value="${S.taxes[id] ?? 0}"> ${unit}</td><td class="num">${sug[id]}% <button class="sm" data-usetax="${id}" data-val="${sug[id]}">Use</button></td></tr>`).join('');
+  renderSociety(anchor);
+  renderExport(anchor, prices, rows);
+  save();
+}
+
+function renderItems(anchor, mults) {
+  const shopPrice = {};
+  Object.values(D.shops || {}).forEach((shop) => (Array.isArray(shop && shop.inventory) ? shop.inventory : []).forEach((it) => { if (it && it.name && (!it.currency || it.currency === 'money')) shopPrice[it.name] = Math.min(shopPrice[it.name] ?? Infinity, +it.price || 0); }));
+  const q = $('iSearch').value.toLowerCase();
+  const list = Object.entries(D.items || {}).map(([name, it]) => { const s = E.suggest({ name, label: it && it.label, description: it && it.description, status: it && it.client && it.client.status }, anchor.perMinute, mults, S.learned); s.name = name; s.label = (it && it.label) || name; s.current = shopPrice[name]; s.approved = !!S.items[name]; s.skipped = !!S.skipped[name]; return s; })
+    .filter((s) => !q || (s.name + ' ' + s.label).toLowerCase().includes(q))
+    .sort((a, b) => (a.approved - b.approved) || ({ 'Needs review': 0, Medium: 1, High: 2 }[a.confidence] - { 'Needs review': 0, Medium: 1, High: 2 }[b.confidence]) || a.label.localeCompare(b.label));
+  window._items = list;
+  $('itemCount').textContent = `${list.length} items · ${list.filter((s) => s.approved).length} approved · ${list.filter((s) => s.confidence === 'Needs review').length} need review · ${S.learned.length} learned fixes`;
+  $('itemRows').innerHTML = list.slice(0, 400).map((s) => `<tr><td><b>${esc(s.label)}</b><div class="small muted">${esc(s.name)}</div></td>
+    <td>${esc((CatById[s.cat] || { label: s.cat }).label)}${s.sub ? ' · ' + esc(s.sub) : ''}<div class="small muted">${[s.size !== 'Regular' ? s.size : '', s.quality !== 'Standard' ? s.quality : '', s.effect || '', s.hunger ? 'hunger +' + s.hunger + '%' : '', s.thirst ? 'thirst +' + s.thirst + '%' : '', s.sold || ''].filter(Boolean).map(esc).join(' · ')}</div></td>
+    <td class="num">${s.current != null && s.current !== Infinity ? money(s.current) : '—'}</td><td class="num"><b class="price">${s.price ? money(s.price) : '—'}</b></td><td>${tag(s.confidence)}</td>
+    <td class="num"><div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${s.approved ? `<button class="sm" data-unapprove="${esc(s.name)}">Remove</button>` : s.price ? `<button class="sm" data-approve="${esc(s.name)}">Approve</button>` : ''}<select class="sm" data-fixcat="${esc(s.name)}" aria-label="Fix category"><option value="">Fix…</option>${Categories.map((c) => `<option value="${c.id}">${esc(c.label)}</option>`).join('')}</select>${s.skipped ? `<button class="sm" data-unskip="${esc(s.name)}">Unskip</button>` : `<button class="sm" data-skip="${esc(s.name)}">Skip</button>`}</div></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Import items.lua to scan every item.</td></tr>';
+}
+
+const itemFrom = (s) => ({ label: s.label, cat: s.cat, sub: s.sub, food: s.food, hunger: s.hunger, thirst: s.thirst, place: s.place || 'store', qualityMult: s.qualityMult, effect: s.effect ? true : undefined, minutes: s.food ? undefined : s.minutes, sold: s.sold });
+
+function renderSociety(anchor) {
+  const names = Object.keys(D.jobs).sort();
+  if (!S.sJob || !D.jobs[S.sJob]) S.sJob = names.find((n) => (D.jobs[n] || {}).type === 'ems') || names[0];
+  $('sJob').innerHTML = names.map((n) => `<option value="${esc(n)}" ${n === S.sJob ? 'selected' : ''}>${esc(D.jobs[n].label || n)}</option>`).join('') || '<option>Import jobs.lua</option>';
+  const job = D.jobs[S.sJob]; S.sCounts = S.sCounts || {};
+  const grades = job ? E.sortedGrades(job) : [{ level: 0, name: 'Medic', payment: anchor.pay }];
+  $('sGrades').innerHTML = `<table><thead><tr><th>Grade</th><th class="num">People</th><th class="num">Paycheck</th></tr></thead><tbody>${grades.map((g) => `<tr><td>${esc(g.name)}</td><td class="num"><input type="number" data-scount="${S.sJob}:${g.level}" value="${S.sCounts[S.sJob + ':' + g.level] ?? (g.position === 1 ? 8 : 0)}"></td><td class="num">${money(g.payment)}</td></tr>`).join('')}</tbody></table>`;
+  const plan = { grades: grades.map((g) => ({ count: S.sCounts[S.sJob + ':' + g.level] ?? (g.position === 1 ? 8 : 0), pay: g.payment })), hours: +$('sHours').value, interval: anchor.interval, paidBySociety: $('sSoc').checked, balance: +$('sBal').value,
+    income: { bills: +$('sBills').value, fines: +$('sFines').value, budget: +$('sBudget').value, sales: +$('sSales').value }, expenses: { restock: +$('sRestock').value, vehicles: +$('sVeh').value } };
+  const r = E.society(plan);
+  $('sOut').innerHTML = `<h3>Result</h3><div class="grid g4"><div class="stat"><div class="k">Per day</div><div class="v ${r.daily < 0 ? 'red' : 'green'}">${money(r.daily)}</div></div><div class="stat"><div class="k">Per week</div><div class="v">${money(r.weekly)}</div></div><div class="stat"><div class="k">Runway</div><div class="v">${r.runwayDays != null ? r.runwayDays.toFixed(1) + ' days' : '∞'}</div></div><div class="stat"><div class="k">Starting balance</div><div class="v">${money(r.startingBalance)}</div></div></div>
+    <div class="kv"><span>Payroll per day</span><b>-${money(r.payroll)}</b><span>Income per day</span><b>+${money(r.income)}</b><span>Expenses per day</span><b>-${money(r.expenses)}</b><span>City budget to break even</span><b>${money(r.breakEvenBudget)}</b></div><div><b>${esc(r.advice)}</b></div>`;
+}
+
+function renderExport(anchor, prices, rows) {
+  const flat = {}; Object.keys(prices).sort().forEach((id) => (flat[id] = prices[id].price));
+  const state = { version: 0, mode: S.mode, custom: S.custom, anchor: S.anchor, gradeStep: S.gradeStep, minutes: S.minutes, disabled: S.disabled, items: S.items, skipped: S.skipped, tiers: S.tiers, taxes: S.taxes };
+  $('xJson').value = JSON.stringify({ state, anchor, prices: flat, savedAt: new Date().toISOString(), from: 'calculator' }, null, 2);
+  $('xLua').value = `Config.Economy = {\n    mode = '${S.mode}',\n    anchor = { pay = ${anchor.pay}, interval = ${anchor.interval} }, -- ${anchor.label}\n    taxes = {\n${TaxKinds.map(([id]) => `        ${id} = ${S.taxes[id] ?? 0},`).join('\n')}\n    },\n    prices = {\n${Object.keys(flat).map((id) => `        ['${id}'] = ${flat[id]},`).join('\n')}\n    },\n}`;
+  $('xPay').value = '-- Recommended payment per job grade (paste into qbx_core/shared/jobs.lua)\n' + rows.map((j) => `-- ${j.label} (${j.job})\n` + j.grades.map((g) => `--   [${g.level}] ${g.name}: payment = ${g.recommended}  (now ${g.current}, ${g.status})`).join('\n')).join('\n');
+}
+
+// ===================================================================== events
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'readFiles') { readFiles(); return render(); }
+  if (t.id === 'resetAll') { if (confirm('Reset every setting and imported file in this browser?')) { S = blank(); D = { jobs: {}, vehicles: {}, items: {}, shops: {} }; ['jobs', 'vehicles', 'items', 'shops'].forEach((k) => $('f_' + k).value = ''); save(); render(); } return; }
+  if (t.dataset.mode) { S.mode = t.dataset.mode; if (S.mode !== 'custom') S.taxes = { ...Modes[S.mode].taxes }; return render(); }
+  if (t.dataset.approve) { const s = window._items.find((x) => x.name === t.dataset.approve); if (s) S.items[s.name] = itemFrom(s); return render(); }
+  if (t.dataset.unapprove) { delete S.items[t.dataset.unapprove]; return render(); }
+  if (t.dataset.skip) { S.skipped[t.dataset.skip] = true; return render(); }
+  if (t.dataset.unskip) { delete S.skipped[t.dataset.unskip]; return render(); }
+  if (t.id === 'approveAll') { window._items.filter((s) => !s.approved && !s.skipped && s.confidence !== 'Needs review').forEach((s) => (S.items[s.name] = itemFrom(s))); return render(); }
+  if (t.dataset.usetax) { S.taxes[t.dataset.usetax] = +t.dataset.val; return render(); }
+  if (t.id === 'genBtn') {
+    const a = E.resolveAnchor(S, D.jobs), s = E.suggest({ name: $('genText').value, label: $('genText').value }, a.perMinute, E.multipliers(S), S.learned, $('genPlace').value);
+    $('genOut').innerHTML = s.price ? `<div class="row"><b class="price" style="font-size:34px">${money(s.price)}</b><span>${esc((CatById[s.cat] || {}).label || s.cat)}${s.sub ? ' · ' + esc(s.sub) : ''} · ${esc(s.size)} · ${esc(s.quality)}${s.effect ? ' · ' + esc(s.effect) : ''}${s.hunger ? ' · hunger +' + s.hunger + '%' : ''}${s.thirst ? ' · thirst +' + s.thirst + '%' : ''}${s.sold ? ' · ' + esc(s.sold) : ''}</span>${tag(s.confidence)}</div>` : `<div class="row">${tag('Needs review')}<span>No keyword matched. Set it by hand.</span></div>`;
+    return;
+  }
+  if (t.dataset.copy) { const el = $(t.dataset.copy); el.select(); navigator.clipboard ? navigator.clipboard.writeText(el.value).catch(() => document.execCommand('copy')) : document.execCommand('copy'); t.textContent = 'Copied'; setTimeout(() => (t.textContent = 'Copy'), 1200); return; }
+  if (t.id === 'dlJson') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('xJson').value], { type: 'application/json' })); a.download = 'prices.json'; a.click(); return; }
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.file) { const f = t.files[0]; if (!f) return; f.text().then((txt) => { $('f_' + t.dataset.file).value = txt; readFiles(); render(); }); return; }
+  if (t.dataset.min) { if (t.value === '') delete S.minutes[t.dataset.min]; else S.minutes[t.dataset.min] = +t.value; return render(); }
+  if (t.dataset.tier) { S.tiers[t.dataset.tier] = t.value; return render(); }
+  if (t.dataset.tax) { S.taxes[t.dataset.tax] = +t.value; return render(); }
+  if (t.dataset.scount) { S.sCounts[t.dataset.scount] = +t.value; return render(); }
+  if (t.dataset.fixcat) {
+    const s = window._items.find((x) => x.name === t.dataset.fixcat); if (!s || !t.value) return;
+    const c = CatById[t.value], isFood = t.value === 'food';
+    const fix = { words: E.keyWords(s), cat: c.id, food: isFood ? (s.food || 'food') : undefined, m: isFood ? undefined : (s.minutes || 2), hunger: s.hunger, thirst: s.thirst };
+    if (fix.words.length) { S.learned = S.learned.filter((x) => x.words.join(' ') !== fix.words.join(' ')); S.learned.unshift(fix); }
+    const a = E.resolveAnchor(S, D.jobs); const again = E.suggest({ name: s.name, label: s.label }, a.perMinute, E.multipliers(S), S.learned);
+    S.items[s.name] = itemFrom({ ...again, label: s.label, cat: c.id }); return render();
+  }
+  const map = { aSrc: () => (S.anchor.source = t.value), aPay: () => (S.anchor.pay = +t.value), aInt: () => (S.anchor.interval = +t.value), gStep: () => (S.gradeStep = (+t.value || 0) / 100), aJob: () => { S.anchor.job = t.value; S.anchor.grade = (E.sortedGrades(D.jobs[t.value] || {})[0] || {}).level || 0; }, aGrade: () => (S.anchor.grade = +t.value),
+    cBig: () => (S.custom.big = +t.value), cEve: () => (S.custom.everyday = +t.value), cCri: () => (S.custom.crime = +t.value), sJob: () => (S.sJob = t.value), vOff: () => 0, growth: () => 0 };
+  if (map[t.id]) { map[t.id](); return render(); }
+  if (['sHours', 'sSoc', 'sBills', 'sFines', 'sBudget', 'sSales', 'sRestock', 'sVeh', 'sBal'].includes(t.id)) return render();
+});
+let timer; document.addEventListener('input', (e) => { if (e.target.id === 'vSearch' || e.target.id === 'iSearch') { clearTimeout(timer); timer = setTimeout(render, 250); } });
+$('genText').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('genBtn').click(); });
+
+// start
+['jobs', 'vehicles', 'items', 'shops'].forEach((k) => ($('f_' + k).value = S.files[k] || ''));
+readFiles(); render();
+</script>
+</body>
+</html>
