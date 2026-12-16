@@ -110,6 +110,13 @@ function PayPaycheck(player, payment)
     local exempt = (Econ.State.taxExempt or {})[job]
     local tax = (TX.enabled ~= false and not exempt) and Econ.tax(payment, GetTaxRate('income')) or 0
     player.Functions.AddMoney('bank', payment - tax, 'paycheck')
+    if GetResourceState('blaze_banking') == 'started' then -- pay stub with the tax on it
+        local job = player.PlayerData.job or {}
+        local c = player.PlayerData.charinfo or {}
+        pcall(function() exports.blaze_banking:AddPayStub({ citizenid = player.PlayerData.citizenid, name = ('%s %s'):format(c.firstname or '', c.lastname or ''),
+            gross = payment, tax = tax, net = payment - tax, kind = 'paycheck', job = job.name, jobLabel = job.label, gradeLabel = job.grade and job.grade.name,
+            paidFrom = job.name, issuedBy = 'Automatic', period = ('Every %d min on duty'):format(math.floor((Econ.Anchor or {}).interval or 10)) }) end)
+    end
     if tax > 0 then
         Econ.collect(player.PlayerData.citizenid, 'income', payment, tax, job)
         notify(src, ('Paycheck %s - %s income tax = %s'):format(Econ.money(payment), Econ.money(tax), Econ.money(payment - tax)), 'success')

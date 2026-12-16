@@ -20,6 +20,7 @@ Econ.Categories = {
     { id = 'fines', label = 'Fines & licenses', kind = 'everyday' },
     { id = 'clothing', label = 'Clothing', kind = 'everyday' },
     { id = 'sidejobs', label = 'Side-job payouts', kind = 'everyday' },
+    { id = 'banking', label = 'Banking', kind = 'everyday' },
     { id = 'other', label = 'Other', kind = 'everyday' },
 }
 Econ.CategoryById = {}
@@ -112,6 +113,10 @@ Econ.Defaults = {
     { id = 'fine_felony', label = 'Felony fine', cat = 'fines', m = 40 },
     { id = 'license_driver', label = "Driver's license", cat = 'fines', m = 10 },
     { id = 'license_weapon', label = 'Weapon license', cat = 'fines', m = 60 },
+
+    -- Banking (read by blaze_banking)
+    { id = 'bank_card', label = 'Replacement bank card', cat = 'banking', m = 15 },
+    { id = 'bank_atm_fee', label = 'ATM withdrawal fee', cat = 'banking', m = 0.5 },
     -- Clothing
     { id = 'clothing_outfit', label = 'Outfit', cat = 'clothing', m = 5 },
     { id = 'clothing_item', label = 'Clothing item', cat = 'clothing', m = 1 },

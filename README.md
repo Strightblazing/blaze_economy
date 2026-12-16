@@ -86,7 +86,7 @@ Prices round to clean numbers: under $10 to $1, under $100 to $5, under $1k to $
 | Vehicle | Weekly, % of each owned vehicle's value (skips players inactive for 7+ days, never into debt) | City account |
 | Property | Weekly, % of each qbx_properties house or apartment | City account |
 | Business | `exports.blaze_economy:TaxBusinessSale(...)` from business scripts | City account |
-| Transfer | **Off**: Renewed-Banking has no transfer hook or event, so it can't be charged without editing Renewed-Banking | — |
+| Transfer | With [Blaze Banking](https://github.com/Strightblazing/blaze_banking): % of each transfer to another person, up to `transferCap`. With Renewed-Banking: **off** (it has no transfer hook) | City account |
 
 Each day at `Config.City.budget.payoutHour`, the city account pays each department its budget into its society account. The weekly tax runs on `Config.Taxes.weekly.day` at `.hour`. Every tax is logged, and receipts show it ("$120 + $7 tax").
 

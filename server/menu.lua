@@ -125,7 +125,7 @@ VIEWS.taxes = function(src)
         pending = GetResourceKvpInt('city_pending') or 0, perDay = Econ.cityIncomePerDay() }
     d.budget = st.budget
     d.exempt = st.taxExempt
-    d.transferHook = false -- Renewed-Banking has no transfer hook: the transfer fee is off (see README)
+    d.transferHook = GetResourceState('blaze_banking') == 'started' -- Blaze Banking charges the transfer fee; Renewed-Banking can't (see README)
     d.collected = MySQL.query.await('SELECT kind, SUM(amount) AS total, COUNT(*) AS n FROM blaze_economy_tax WHERE ts >= NOW() - INTERVAL 7 DAY GROUP BY kind') or {}
     local jobs = {}
     for name, job in pairs(Econ.jobs()) do jobs[#jobs + 1] = { id = name, label = job.label or name, type = job.type } end

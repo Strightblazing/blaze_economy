@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 (2026-12-16)
+
+Works with [Blaze Banking](https://github.com/Strightblazing/blaze_banking).
+
+- **Pay stubs:** with blaze_banking running, `PayPaycheck` writes a pay stub with the gross, the income tax and the net.
+- **Transfer fee is on** with blaze_banking: `rates.transfer` % of each transfer to another person, up to `transferCap`, goes to the city account. Still off with Renewed-Banking.
+- **Banking prices:** a new Banking category with `bank_card` (replacement card) and `bank_atm_fee` (ATM withdrawal fee), which blaze_banking reads.
+
 ## 1.0.0 (2026-12-16)
 
 The whole economy, built in one go.

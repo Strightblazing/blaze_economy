@@ -5,7 +5,7 @@ lua54 'yes'
 name 'blaze_economy'
 author 'Humble RP'
 description 'Blaze Economy - one anchor pay sets every price, paycheck, tax and budget (Qbox)'
-version '1.0.0'
+version '1.1.0'
 repository 'Strightblazing/blaze_economy'
 
 shared_scripts {
