@@ -87,6 +87,9 @@ function Econ.save()
     end
 end
 
+--- Has an owner applied a version yet? Until then other scripts use their own prices.
+function Econ.isApplied() return (Econ.State and Econ.State.version or 0) >= 1 end
+
 --- Make a state live: compute, publish to every script and client, save
 function Econ.setLive(state, skipSave)
     Econ.State = state
@@ -96,10 +99,11 @@ function Econ.setLive(state, skipSave)
         flat[id] = p.price
         if p.exact and p.price < 10 then exact[id] = p.exact end -- small prices to the cent (fuel per liter)
     end
-    GlobalState.blazeEconomy = {
+    -- other scripts keep their own prices until an owner applies the first version (no change without a preview)
+    GlobalState.blazeEconomy = Econ.isApplied() and {
         version = state.version or 0, mode = state.mode, prices = flat, exact = exact, taxes = state.taxes,
         perMinute = Econ.Anchor.perMinute, anchorPay = Econ.Anchor.pay, interval = Econ.Anchor.interval,
-    }
+    } or nil
     if not skipSave then Econ.save() end
     TriggerEvent('blaze_economy:pricesChanged', state.version or 0)
     TriggerClientEvent('blaze_economy:pricesChanged', -1, state.version or 0)
@@ -118,6 +122,7 @@ local aliases = (Config.Adapters or {}).shopAliases or {}
 
 --- Current price of an item or service, e.g. GetPrice('fuel_liter'). Returns fallback (or nil) when unknown.
 function GetPrice(id, fallback)
+    if not Econ.isApplied() then return fallback end
     local p = Econ.Prices[id] or (aliases[id] and Econ.Prices[aliases[id]])
     if p then return p.price end
     return fallback
@@ -126,6 +131,7 @@ end
 --- All prices in a category: { [id] = price }
 function GetPrices(category)
     local out = {}
+    if not Econ.isApplied() then return out end
     for id, p in pairs(Econ.Prices) do
         if not category or p.cat == category then out[id] = p.price end
     end

@@ -74,6 +74,7 @@ local function banner()
     print(boxed(('  ^7ECONOMY ^1v%s^7  ·  by %s  ·  %s'):format(VERSION, AUTHOR, fw)))
     print(boxed(('  Mode: ^3%s^7  ·  Anchor: %s / %d min  ·  v%d'):format(Econ.State.mode, money(pay), interval, Econ.State.version or 0)))
     print(boxed(('  %s per minute of work  ·  %d prices loaded'):format(money(pay / interval), priceCount())))
+    if not Econ.isApplied() then print(boxed('  ^3Not live yet:^7 other scripts use their own prices until /economy > Apply')) end
     local names = Adapters and Adapters.names() or {}
     local adapters = #names > 0 and table.concat(names, ', ') or 'none'
     if #adapters > WIDTH - 13 then adapters = adapters:sub(1, WIDTH - 16) .. '...' end

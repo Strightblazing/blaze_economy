@@ -30,7 +30,7 @@ The database tables (`blaze_economy_money`, `blaze_economy_tax`, `blaze_economy_
 
 ## How changes reach players
 
-Nothing changes until an owner applies it:
+Nothing changes until an owner applies it. On a fresh install, other scripts (Blaze Fuel, Mechanic, Medical and anything using `GetPrice`) keep their own prices until the first Apply. The banner says *Not live yet* until then. Taxes are the exception: they run from `config.lua` as soon as the resource starts (`Config.Taxes.enabled = false` to hold them).
 
 1. **Stage:** change the mode, anchor, a price, a tax rate or a budget in `/economy`. A bar at the bottom shows what's staged.
 2. **Preview:** shows every price that goes up or down, the tax changes and the other changes, e.g. *"47 prices go up, 3 go down, income tax 7% -> 9%"*.
