@@ -366,29 +366,60 @@ ACTIONS.runBudget = function(src)
 end
 ACTIONS.report = function() return Econ.weeklyReport() end
 ACTIONS.suggestText = function(_, p) return Econ.suggestText(tostring(p.text or ''):sub(1, 200), p.place) end
+-- Export: what the menu shows, staged changes included, so it can be copied and done by hand without applying
 ACTIONS.export = function()
-    local st = Econ.State
-    local lines = { '-- Blaze Economy export ' .. os.date('%Y-%m-%d %H:%M'), 'Config.Economy = {',
+    local st = viewState()
+    local anchor, prices = Econ.compute(st)
+    local staged = Econ.Draft ~= nil
+    local note = staged and 'includes staged changes that are NOT applied' or ('live prices, v%d'):format(Econ.State.version or 0)
+    local lines = { ('-- Blaze Economy export %s (%s)'):format(os.date('%Y-%m-%d %H:%M'), note), 'Config.Economy = {',
         ("    mode = '%s',"):format(st.mode),
-        ("    anchor = { pay = %d, interval = %d }, -- %s"):format(Econ.Anchor.pay, Econ.Anchor.interval, Econ.Anchor.label),
+        ("    anchor = { pay = %d, interval = %d }, -- %s"):format(math.floor(anchor.pay), math.floor(anchor.interval), anchor.label),
         '    taxes = {' }
     for _, k in ipairs(Econ.TaxKinds) do lines[#lines + 1] = ('        %s = %s,'):format(k.id, tostring(st.taxes[k.id] or 0)) end
     lines[#lines + 1] = '    },'
     lines[#lines + 1] = '    prices = {'
     local ids = {}
-    for id in pairs(Econ.Prices) do ids[#ids + 1] = id end
+    for id in pairs(prices) do ids[#ids + 1] = id end
     table.sort(ids)
-    for _, id in ipairs(ids) do lines[#lines + 1] = ("        ['%s'] = %d,"):format(id, Econ.Prices[id].price) end
+    for _, id in ipairs(ids) do lines[#lines + 1] = ("        ['%s'] = %s, -- %s"):format(id, tostring(prices[id].price), prices[id].label or id) end
     lines[#lines + 1] = '    },'
     lines[#lines + 1] = '}'
-    local pay = { '-- Recommended payment per job grade (paste into qbx_core/shared/jobs.lua)' }
-    for _, j in ipairs(Econ.jobTable(st, Econ.jobs(), Econ.Anchor)) do
+
+    local pay = { ('-- Recommended payment per job grade (%s). Paste into qbx_core/shared/jobs.lua by hand.'):format(note) }
+    for _, j in ipairs(Econ.jobTable(st, Econ.jobs(), anchor)) do
         pay[#pay + 1] = ('-- %s (%s)'):format(j.label, j.job)
-        for _, g in ipairs(j.grades) do pay[#pay + 1] = ('--   [%d] %s: payment = %d  (now %d, %s)'):format(g.level, g.name, g.recommended, g.current, g.status) end
+        for _, g in ipairs(j.grades) do
+            pay[#pay + 1] = ('--   [%s] %s: payment = %s  (now %s, %s)'):format(tostring(g.level), g.name, tostring(g.recommended), tostring(g.current), g.status)
+        end
     end
+
+    -- every item's Smart suggest price, approved or not (skipped items left out)
+    local items = { '-- Suggested item prices (Smart suggest, not applied). Set them in your shop scripts by hand.',
+        '-- Item (name): suggested  |  lowest shop price now  |  confidence' }
+    local ok, list = pcall(Econ.scan, st)
+    local review = {}
+    for _, s in ipairs(ok and list or {}) do
+        if not s.skipped then
+            if s.price then
+                items[#items + 1] = ('%s (%s): %s  |  shop now %s  |  %s%s'):format(s.label or s.name, s.name, Econ.money(s.price),
+                    s.current and Econ.money(s.current) or '-', s.confidence or '', s.approved and '  |  approved' or '')
+            else
+                review[#review + 1] = ('%s (%s)'):format(s.label or s.name, s.name)
+            end
+        end
+    end
+    if #review > 0 then
+        items[#items + 1] = ''
+        items[#items + 1] = ('-- No keyword matched (%d), price these by hand:'):format(#review)
+        items[#items + 1] = '-- ' .. table.concat(review, ', ')
+    end
+    if not ok then items[#items + 1] = '-- Could not scan items: ' .. tostring(list) end
+
     local flat = {}
-    for id, p in pairs(Econ.Prices) do flat[id] = p.price end
-    return { lua = table.concat(lines, '\n'), pay = table.concat(pay, '\n'), json = json.encode(flat, { indent = true }) }
+    for id, p in pairs(prices) do flat[id] = p.price end
+    return { lua = table.concat(lines, '\n'), pay = table.concat(pay, '\n'), json = json.encode(flat, { indent = true }),
+        items = table.concat(items, '\n'), staged = staged, note = note }
 end
 
 lib.callback.register('blaze_economy:action', function(src, action, payload)

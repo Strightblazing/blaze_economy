@@ -360,6 +360,8 @@
     const e = await act('export', {}, { reload: false, quiet: true });
     if (!e) return;
     modal(`<h2>Export config</h2>
+      <div class="small ${e.staged ? 'amber' : 'muted'}">${e.staged ? 'This includes your staged changes. They are not applied: copying them changes nothing in game.' : 'Live prices. Copy anything and set it by hand; nothing here changes the game.'} If Copy doesn't work, click in a box, then Ctrl+A and Ctrl+C.</div>
+      <div class="row between"><span class="lbl">Suggested item prices (every item, approved or not)</span><button class="sm" data-act="copy" data-id="xItems">Copy</button></div><textarea id="xItems" rows="8" readonly>${esc(e.items)}</textarea>
       <div class="row between"><span class="lbl">Config.Economy (Lua)</span><button class="sm" data-act="copy" data-id="xLua">Copy</button></div><textarea id="xLua" rows="8" readonly>${esc(e.lua)}</textarea>
       <div class="row between"><span class="lbl">prices.json</span><button class="sm" data-act="copy" data-id="xJson">Copy</button></div><textarea id="xJson" rows="6" readonly>${esc(e.json)}</textarea>
       <div class="row between"><span class="lbl">Recommended pay per job grade (for jobs.lua)</span><button class="sm" data-act="copy" data-id="xPay">Copy</button></div><textarea id="xPay" rows="6" readonly>${esc(e.pay)}</textarea>
@@ -381,10 +383,13 @@
     return p;
   }
 
-  function copyText(id) {
+  function copyText(id, btn) {
     const el = $(id); if (!el) return;
     el.select();
-    try { document.execCommand('copy'); post('copied', { what: 'Config' }); } catch (e) { say('Select the text and press Ctrl+C.', 'err'); }
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (ok) post('copied', { what: 'Text' }); else say('Copy is blocked here: the text is selected, press Ctrl+C.', 'err');
+    if (btn) { btn.textContent = ok ? 'Copied' : 'Press Ctrl+C'; setTimeout(() => (btn.textContent = 'Copy'), 2000); }
   }
 
   // ---------------------------------------------------------------- events
@@ -450,7 +455,7 @@
       case 'apply': { const reason = val('reason'); closeModal(); const r = await act('apply', { reason }, { quiet: true }); if (r) say(r.message, r.ok ? 'ok' : 'err'); return; }
       case 'discard': await act('discard', {}, { quiet: true }); say('Staged changes thrown away.'); return;
       case 'export': return showExport();
-      case 'copy': return copyText(id);
+      case 'copy': return copyText(id, b);
     }
   });
 

@@ -15,6 +15,7 @@ The whole economy, built in one go.
 - **For other scripts:** `GetPrice`, `GetPrices`, `GetTaxRate`, `GetAnchor`, `ChargeWithTax`, `AddTax`, `TaxBusinessSale`, `LogMoney`, `GetSellBack`, `SuggestPrice`, `GetSocietyPlan`, `PayPaycheck`, the `blaze_economy:pricesChanged` event and `GlobalState.blazeEconomy`.
 - **Web calculator** (`calculator/index.html`): imports jobs, vehicles, items and shops (read as data, never run), with the same formulas, and exports `prices.json`, a Lua block and the pay list.
 - `/econtest` prints sample prices and the Smart suggest examples.
+- **Export config** copies what the menu shows, staged changes included, plus every item's suggested price, so the economy can be used as suggestions only and done by hand.
 
 ## 0.1.0 (2026-12-16)
 

@@ -37,6 +37,17 @@ Nothing changes until an owner applies it. On a fresh install, other scripts (Bl
 3. **Apply** (owner only, with a reason): the old set is saved to `data/history/vN.json`, the new one goes live, every script is told (`blaze_economy:pricesChanged` and `GlobalState.blazeEconomy`), and it's logged to the audit table and Discord.
 4. **Undo** goes back one version, and **History** can restore any earlier version. Both go through the same backup and log.
 
+### Suggestions only (copy and do it by hand)
+
+You never have to apply anything. **Export config** (on Overview) gives you text to copy into Notepad:
+
+- **Suggested item prices:** every item, approved or not, with its lowest shop price now and the confidence. Items no keyword matched are listed at the end.
+- **Config.Economy (Lua):** the mode, anchor, tax rates and every price, each labelled.
+- **prices.json:** the same prices as JSON.
+- **Recommended payment per job grade:** to set in `qbx_core/shared/jobs.lua` yourself.
+
+If something is staged, the export includes it (it says so at the top), so you can try a mode or anchor, copy the result and **Discard**. If the in-game Copy button is blocked, click in the box and press Ctrl+A, then Ctrl+C. For a purely suggestion setup, also set `Config.Taxes.enabled = false`: taxes are the one part that acts on players without an Apply.
+
 Quick changes from chat or the console: `/economy anchor 1500`, `/economy mode realistic`, `/economy preview`, `/economy apply`, `/economy discard`, `/economy undo`.
 
 ## The menu
