@@ -1,0 +1,16 @@
+# Written by the server at runtime
+data/prices.json
+data/history/
+data/custom_keywords.json
+
+# Local test files
+*.local.lua
+test/
+*.log
+
+# Editors / OS
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+.DS_Store
