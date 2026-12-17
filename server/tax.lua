@@ -109,16 +109,24 @@ function PayPaycheck(player, payment)
     local job = player.PlayerData.job and player.PlayerData.job.name
     local exempt = (Econ.State.taxExempt or {})[job]
     local tax = (TX.enabled ~= false and not exempt) and Econ.tax(payment, GetTaxRate('income')) or 0
-    player.Functions.AddMoney('bank', payment - tax, 'paycheck')
-    if GetResourceState('blaze_banking') == 'started' then -- pay stub with the tax on it
+    -- Blaze Banking decides: straight into the bank, or waiting at a branch (the job's boss picks)
+    local banking = GetResourceState('blaze_banking') == 'started'
+    local held, paid = false, false
+    if banking then -- (an older Blaze Banking has no DepositPaycheck: then pay here, as before)
+        local ok, res = pcall(function() return exports.blaze_banking:DepositPaycheck(player, payment - tax) end)
+        if ok then paid, held = true, res == true end
+    end
+    if not paid then player.Functions.AddMoney('bank', payment - tax, 'paycheck') end
+    if banking then -- pay stub with the tax on it
         local job = player.PlayerData.job or {}
         local c = player.PlayerData.charinfo or {}
         pcall(function() exports.blaze_banking:AddPayStub({ citizenid = player.PlayerData.citizenid, name = ('%s %s'):format(c.firstname or '', c.lastname or ''),
-            gross = payment, tax = tax, net = payment - tax, kind = 'paycheck', job = job.name, jobLabel = job.label, gradeLabel = job.grade and job.grade.name,
+            gross = payment, tax = tax, net = payment - tax, kind = 'paycheck', held = held, job = job.name, jobLabel = job.label, gradeLabel = job.grade and job.grade.name,
             paidFrom = job.name, issuedBy = 'Automatic', period = ('Every %d min on duty'):format(math.floor((Econ.Anchor or {}).interval or 10)) }) end)
     end
+    if tax > 0 then Econ.collect(player.PlayerData.citizenid, 'income', payment, tax, job) end
+    if banking then return end -- Blaze Banking's pay stub notification says it (paid in or waiting at the bank)
     if tax > 0 then
-        Econ.collect(player.PlayerData.citizenid, 'income', payment, tax, job)
         notify(src, ('Paycheck %s - %s income tax = %s'):format(Econ.money(payment), Econ.money(tax), Econ.money(payment - tax)), 'success')
     else
         notify(src, ('Paycheck %s'):format(Econ.money(payment)), 'success')

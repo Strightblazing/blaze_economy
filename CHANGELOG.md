@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 (unreleased)
+
+- With Blaze Banking 1.4.0+, `PayPaycheck` lets Blaze Banking pay the paycheck, so a job set to **Collect at the bank**
+  holds it at a branch. Blaze Banking's notification replaces the paycheck notification. Older Blaze Banking: unchanged.
+
 ## 1.1.0 (2026-12-16)
 
 Works with [Blaze Banking](https://github.com/Strightblazing/blaze_banking).
