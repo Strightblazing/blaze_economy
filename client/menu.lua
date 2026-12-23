@@ -1,10 +1,16 @@
 -- /economy NUI: open / close and passing requests to the server (which checks permissions on every one).
 local open = false
 
+-- Blaze HUD, when it runs: hide it (false) or let it come back (true)
+local function showHud(on)
+    if GetResourceState('blaze_hud') == 'started' then pcall(function() exports.blaze_hud:setHudVisible(on) end) end
+end
+
 local function close()
     if not open then return end
     open = false
     SetNuiFocus(false, false)
+    showHud(true)
     SendNUIMessage({ action = 'close' })
 end
 
@@ -12,6 +18,7 @@ RegisterNetEvent('blaze_economy:openMenu', function(perm)
     if GetInvokingResource() then return end -- only from the server
     open = true
     SetNuiFocus(true, true)
+    showHud(false)
     SendNUIMessage({ action = 'open', perm = perm })
 end)
 
